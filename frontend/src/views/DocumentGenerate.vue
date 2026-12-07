@@ -147,7 +147,7 @@ function copyContent() {
           @click="handleGenerate"
           :disabled="isStreaming || !query.trim()"
           class="w-full py-2.5 rounded-lg text-white font-medium text-sm transition-opacity disabled:opacity-50 cursor-pointer"
-          :style="{ backgroundColor: 'var(--primary)' }"
+          :style="{ backgroundColor: 'var(--primary-dark)' }"
         >
           {{ isStreaming ? '生成中...' : '生成文书' }}
         </button>

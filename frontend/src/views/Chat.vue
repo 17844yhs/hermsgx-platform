@@ -48,7 +48,7 @@ watch(
     <button
       @click="showSidebar = !showSidebar"
       class="md:hidden fixed bottom-20 left-4 z-10 w-10 h-10 rounded-full shadow-lg flex items-center justify-center text-sm cursor-pointer"
-      :style="{ backgroundColor: 'var(--primary)', color: '#fff' }"
+      :style="{ backgroundColor: 'var(--primary-dark)', color: '#fff' }"
     >
       {{ showSidebar ? '✕' : '☰' }}
     </button>
@@ -81,7 +81,7 @@ watch(
         <button
           @click="chat.continueGeneration()"
           class="px-4 py-2 rounded-full text-sm shadow-md transition hover:opacity-90 cursor-pointer"
-          :style="{ backgroundColor: 'var(--primary)', color: '#fff' }"
+          :style="{ backgroundColor: 'var(--primary-dark)', color: '#fff' }"
         >
           ⟳ 继续生成（上次回答因中断未完成）
         </button>

@@ -10,29 +10,29 @@ const auth = useAuthStore()
     <section
       class="relative overflow-hidden"
       :style="{
-        background: 'linear-gradient(135deg, #0f2440 0%, #1a365d 50%, #2c5282 100%)'
+        background: 'linear-gradient(135deg, #0a0a0a 0%, #141414 50%, #1d1d1d 100%)'
       }"
     >
       <!-- 装饰性几何图案 -->
-      <div class="absolute inset-0 opacity-[0.08]">
+      <div class="absolute inset-0 opacity-[0.05]">
         <div
           class="absolute -top-24 -right-24 w-96 h-96 rounded-full border-[40px]"
-          :style="{ borderColor: 'var(--accent)' }"
+          :style="{ borderColor: 'rgba(255, 255, 255, 0.5)' }"
         ></div>
         <div
           class="absolute -bottom-32 -left-32 w-[500px] h-[500px] rounded-full border-[60px]"
-          :style="{ borderColor: 'var(--accent)' }"
+          :style="{ borderColor: 'rgba(255, 255, 255, 0.5)' }"
         ></div>
       </div>
 
       <div class="relative max-w-5xl mx-auto px-4 py-20 md:py-28 text-center">
-        <!-- 金色徽标 -->
+        <!-- 品牌绿徽标 -->
         <div
           class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase mb-8"
           :style="{
-            backgroundColor: 'rgba(37, 99, 235, 0.15)',
-            color: 'var(--accent-light)',
-            border: '1px solid rgba(37, 99, 235, 0.3)'
+            backgroundColor: 'rgba(255, 255, 255, 0.10)',
+            color: 'rgba(255, 255, 255, 0.85)',
+            border: '1px solid rgba(255, 255, 255, 0.18)'
           }"
         >
           <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: 'var(--accent)' }"></span>
@@ -44,11 +44,11 @@ const auth = useAuthStore()
           class="font-serif text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-white mb-6"
         >
           专业法律咨询<br class="md:hidden" />
-          <span :style="{ color: 'var(--accent-light)' }">AI 智能护航</span>
+          <span :style="{ color: 'rgba(255, 255, 255, 0.55)' }">AI 智能护航</span>
         </h1>
 
-        <!-- 金色装饰线 -->
-        <div class="w-20 h-0.5 mx-auto mb-6" :style="{ backgroundColor: 'var(--accent)' }"></div>
+        <!-- 品牌绿装饰线 -->
+        <div class="w-20 h-0.5 mx-auto mb-6" :style="{ backgroundColor: 'rgba(255, 255, 255, 0.55)' }"></div>
 
         <!-- 副标题 -->
         <p class="text-lg md:text-xl max-w-3xl mx-auto mb-10" :style="{ color: 'rgba(255,255,255,0.75)' }">
@@ -62,8 +62,9 @@ const auth = useAuthStore()
             to="/chat"
             class="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-sm font-semibold text-white no-underline transition-all hover:shadow-xl hover:-translate-y-0.5"
             :style="{
-              backgroundColor: 'var(--accent)',
-              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.4)'
+              backgroundColor: '#ffffff',
+              color: '#1f2328',
+              boxShadow: '0 6px 18px rgba(0, 0, 0, 0.35)'
             }"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -76,8 +77,9 @@ const auth = useAuthStore()
               to="/register"
               class="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-sm font-semibold text-white no-underline transition-all hover:shadow-xl hover:-translate-y-0.5"
               :style="{
-                backgroundColor: 'var(--accent)',
-                boxShadow: '0 4px 14px rgba(37, 99, 235, 0.4)'
+                backgroundColor: '#ffffff',
+                color: '#1f2328',
+                boxShadow: '0 6px 18px rgba(0, 0, 0, 0.35)'
               }"
             >
               免费注册
@@ -129,7 +131,7 @@ const auth = useAuthStore()
         <div class="py-8 px-6 text-center">
           <div
             class="text-3xl md:text-4xl font-bold font-serif mb-1"
-            :style="{ color: 'var(--accent)' }"
+            :style="{ color: 'var(--text)' }"
           >
             4,310+
           </div>
@@ -138,7 +140,7 @@ const auth = useAuthStore()
         <div class="py-8 px-6 text-center">
           <div
             class="text-3xl md:text-4xl font-bold font-serif mb-1"
-            :style="{ color: 'var(--accent)' }"
+            :style="{ color: 'var(--text)' }"
           >
             3,300+
           </div>
@@ -147,7 +149,7 @@ const auth = useAuthStore()
         <div class="py-8 px-6 text-center">
           <div
             class="text-3xl md:text-4xl font-bold font-serif mb-1"
-            :style="{ color: 'var(--accent)' }"
+            :style="{ color: 'var(--text)' }"
           >
             90%
           </div>
@@ -165,7 +167,7 @@ const auth = useAuthStore()
         >
           核心法律服务
         </h2>
-        <div class="w-12 h-0.5 mx-auto mb-4" :style="{ backgroundColor: 'var(--accent)' }"></div>
+        <div class="w-12 h-0.5 mx-auto mb-4" :style="{ backgroundColor: 'var(--text)' }"></div>
         <p class="text-sm max-w-xl mx-auto" :style="{ color: 'var(--text-secondary)' }">
           依托专业法律知识库与先进 AI 技术，为您提供全方位法律支持
         </p>
@@ -187,7 +189,7 @@ const auth = useAuthStore()
         >
           <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5 transition-colors"
             :style="{ backgroundColor: 'rgba(0, 0, 0, 0.08)' }"
-            @mouseenter="$event.currentTarget.style.backgroundColor = 'rgba(37, 99, 235, 0.15)'"
+            @mouseenter="$event.currentTarget.style.backgroundColor = 'var(--accent-soft-strong)'"
             @mouseleave="$event.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.08)'"
           >
             <svg class="w-7 h-7" :style="{ color: 'var(--primary)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -198,7 +200,7 @@ const auth = useAuthStore()
           <p class="text-sm leading-relaxed" :style="{ color: 'var(--text-secondary)' }">
             与 AI 律师在线对话，解答您的法律问题，提供专业法律意见与建议。
           </p>
-          <div class="mt-4 flex items-center gap-1 text-xs font-medium" :style="{ color: 'var(--accent)' }">
+          <div class="mt-4 flex items-center gap-1 text-xs font-medium" :style="{ color: 'var(--nav-active)' }">
             立即咨询
             <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -221,7 +223,7 @@ const auth = useAuthStore()
         >
           <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5"
             :style="{ backgroundColor: 'rgba(0, 0, 0, 0.08)' }"
-            @mouseenter="$event.currentTarget.style.backgroundColor = 'rgba(37, 99, 235, 0.15)'"
+            @mouseenter="$event.currentTarget.style.backgroundColor = 'var(--accent-soft-strong)'"
             @mouseleave="$event.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.08)'"
           >
             <svg class="w-7 h-7" :style="{ color: 'var(--primary)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -232,7 +234,7 @@ const auth = useAuthStore()
           <p class="text-sm leading-relaxed" :style="{ color: 'var(--text-secondary)' }">
             自动生成起诉状、答辩状、合同等法律文书，高效便捷，格式规范。
           </p>
-          <div class="mt-4 flex items-center gap-1 text-xs font-medium" :style="{ color: 'var(--accent)' }">
+          <div class="mt-4 flex items-center gap-1 text-xs font-medium" :style="{ color: 'var(--nav-active)' }">
             立即使用
             <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -255,7 +257,7 @@ const auth = useAuthStore()
         >
           <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5"
             :style="{ backgroundColor: 'rgba(0, 0, 0, 0.08)' }"
-            @mouseenter="$event.currentTarget.style.backgroundColor = 'rgba(37, 99, 235, 0.15)'"
+            @mouseenter="$event.currentTarget.style.backgroundColor = 'var(--accent-soft-strong)'"
             @mouseleave="$event.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.08)'"
           >
             <svg class="w-7 h-7" :style="{ color: 'var(--primary)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -266,7 +268,7 @@ const auth = useAuthStore()
           <p class="text-sm leading-relaxed" :style="{ color: 'var(--text-secondary)' }">
             检索相关法律案例，查看裁判文书和引用法条，辅助案件分析。
           </p>
-          <div class="mt-4 flex items-center gap-1 text-xs font-medium" :style="{ color: 'var(--accent)' }">
+          <div class="mt-4 flex items-center gap-1 text-xs font-medium" :style="{ color: 'var(--nav-active)' }">
             立即检索
             <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -286,16 +288,16 @@ const auth = useAuthStore()
           >
             为什么选择我们
           </h2>
-          <div class="w-12 h-0.5 mx-auto" :style="{ backgroundColor: 'var(--accent)' }"></div>
+          <div class="w-12 h-0.5 mx-auto" :style="{ backgroundColor: 'var(--text)' }"></div>
         </div>
 
         <div class="grid md:grid-cols-3 gap-8 lg:gap-12">
           <div class="text-center">
             <div
               class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
-              :style="{ backgroundColor: 'rgba(37, 99, 235, 0.12)' }"
+              :style="{ backgroundColor: 'var(--accent-soft)' }"
             >
-              <svg class="w-8 h-8" :style="{ color: 'var(--accent)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-8 h-8" :style="{ color: 'var(--primary)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
               </svg>
             </div>
@@ -308,9 +310,9 @@ const auth = useAuthStore()
           <div class="text-center">
             <div
               class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
-              :style="{ backgroundColor: 'rgba(37, 99, 235, 0.12)' }"
+              :style="{ backgroundColor: 'var(--accent-soft)' }"
             >
-              <svg class="w-8 h-8" :style="{ color: 'var(--accent)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-8 h-8" :style="{ color: 'var(--primary)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>
@@ -323,9 +325,9 @@ const auth = useAuthStore()
           <div class="text-center">
             <div
               class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
-              :style="{ backgroundColor: 'rgba(37, 99, 235, 0.12)' }"
+              :style="{ backgroundColor: 'var(--accent-soft)' }"
             >
-              <svg class="w-8 h-8" :style="{ color: 'var(--accent)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-8 h-8" :style="{ color: 'var(--primary)' }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
             </div>
@@ -347,7 +349,7 @@ const auth = useAuthStore()
         >
           开始您的智能法律之旅
         </h2>
-        <div class="w-12 h-0.5 mx-auto mb-4" :style="{ backgroundColor: 'var(--accent)' }"></div>
+        <div class="w-12 h-0.5 mx-auto mb-4" :style="{ backgroundColor: 'var(--text)' }"></div>
         <p class="text-sm mb-8 max-w-lg mx-auto" :style="{ color: 'var(--text-secondary)' }">
           注册即可免费体验 AI 法律咨询服务，让专业法律帮助触手可及
         </p>
@@ -356,7 +358,7 @@ const auth = useAuthStore()
           to="/chat"
           class="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-sm font-semibold text-white no-underline transition-all hover:shadow-xl hover:-translate-y-0.5"
           :style="{
-            backgroundColor: 'var(--primary)',
+            backgroundColor: 'var(--primary-dark)',
             boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)'
           }"
         >
@@ -370,7 +372,7 @@ const auth = useAuthStore()
             to="/register"
             class="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-sm font-semibold text-white no-underline transition-all hover:shadow-xl hover:-translate-y-0.5"
             :style="{
-              backgroundColor: 'var(--primary)',
+              backgroundColor: 'var(--primary-dark)',
               boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)'
             }"
           >

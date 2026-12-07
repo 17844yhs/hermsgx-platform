@@ -79,7 +79,7 @@ const quickOptions = computed(() => {
       <div class="flex items-center gap-2 mb-3">
         <span
           class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-          :style="{ backgroundColor: 'var(--primary)' }"
+          :style="{ backgroundColor: 'var(--primary-dark)' }"
         >
           {{ icon }}
         </span>
@@ -141,7 +141,7 @@ const quickOptions = computed(() => {
           @click="submit"
           :disabled="(!input.trim() && !canSkip) || chat.isStreaming"
           class="px-4 py-2 rounded-xl text-sm font-medium text-white transition-opacity disabled:opacity-40 cursor-pointer whitespace-nowrap"
-          :style="{ backgroundColor: 'var(--primary)' }"
+          :style="{ backgroundColor: 'var(--primary-dark)' }"
         >
           {{ canSkip && !input.trim() ? '跳过，直接回答' : '确认' }}
         </button>

@@ -106,6 +106,22 @@ const mcpGroups = computed(() => {
 
 const scopeLabel = { local: '本地', remote: '远程' }
 
+// 技能类型主题色（市场类 UI 通行做法：每类一个品牌色 icon 块）
+const TYPE_COLORS = {
+  Skill: '#00d0a0',   // 薄荷绿：与品牌色一致
+  MCP: '#3b82f6',     // 蓝：连接/服务
+  Tool: '#f59e0b',    // 橙：工具/执行
+  Plugin: '#8b5cf6',  // 紫：扩展/插件
+}
+const TYPE_INITIAL = { Skill: 'S', MCP: 'M', Tool: 'T', Plugin: 'P' }
+
+function tint(hex, alpha) {
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
 const tabMeta = computed(() =>
   tabDefs.map(t => ({
     ...t,
@@ -131,7 +147,7 @@ async function loadAll() {
     connectors.value = skillList
     tasks.value = taskList
   } catch (e) {
-    error.value = e.app_message || '加载 GraphClaw 数据失败，请重试'
+    error.value = e.app_message || '加载编排 Agent 数据失败，请重试'
   } finally {
     loading.value = false
   }
@@ -147,10 +163,10 @@ onMounted(loadAll)
       <section class="max-w-4xl mx-auto px-4 pt-12 pb-6">
         <div
           class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium tracking-wider uppercase mb-4"
-          :style="{ backgroundColor: 'rgba(37, 99, 235, 0.12)', color: 'var(--nav-active)', border: '1px solid rgba(37, 99, 235, 0.3)' }"
+          :style="{ backgroundColor: 'var(--accent-soft)', color: 'var(--nav-active)', border: '1px solid var(--accent-ring)' }"
         >
           <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: 'var(--accent)' }"></span>
-          GraphClaw · 定时任务
+          编排 Agent · 定时任务
         </div>
         <div class="flex items-end justify-between flex-wrap gap-3">
           <div>
@@ -200,7 +216,7 @@ onMounted(loadAll)
                 @click="taskForm.schedule = opt"
                 class="text-xs px-2.5 py-1 rounded-full border cursor-pointer"
                 :style="taskForm.schedule === opt
-                  ? { borderColor: 'var(--accent)', color: 'var(--nav-active)', backgroundColor: 'rgba(37, 99, 235, 0.12)' }
+                  ? { borderColor: 'var(--primary)', color: 'var(--nav-active)', backgroundColor: 'var(--accent-soft)' }
                   : { borderColor: 'var(--border)', color: 'var(--text-muted)' }"
               >{{ opt }}</button>
             </div>
@@ -274,10 +290,10 @@ onMounted(loadAll)
       <section class="max-w-4xl mx-auto px-4 pt-12 pb-6">
         <div
           class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium tracking-wider uppercase mb-4"
-          :style="{ backgroundColor: 'rgba(37, 99, 235, 0.12)', color: 'var(--nav-active)', border: '1px solid rgba(37, 99, 235, 0.3)' }"
+          :style="{ backgroundColor: 'var(--accent-soft)', color: 'var(--nav-active)', border: '1px solid var(--accent-ring)' }"
         >
           <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: 'var(--accent)' }"></span>
-          GraphClaw · 技能连接器 <span class="normal-case">BETA</span>
+          编排 Agent · 技能连接器 <span class="normal-case">BETA</span>
         </div>
         <h1 class="font-serif text-3xl font-bold m-0" :style="{ color: 'var(--text)' }">给 Agent 装上能力</h1>
         <p class="text-sm mt-2 mb-0" :style="{ color: 'var(--text-secondary)' }">
@@ -293,14 +309,14 @@ onMounted(loadAll)
               @click="skillTab = t.key"
               class="px-4 py-2.5 text-sm cursor-pointer bg-transparent border-0 border-b-2 -mb-px transition-colors"
               :style="skillTab === t.key
-                ? { color: 'var(--nav-active)', borderColor: 'var(--accent)', fontWeight: 600 }
+                ? { color: 'var(--nav-active)', borderColor: 'var(--primary)', fontWeight: 600 }
                 : { color: 'var(--text-muted)', borderColor: 'transparent' }"
             >
               {{ t.label }}
               <span
                 class="inline-block ml-1.5 px-1.5 rounded-full text-xs align-middle"
                 :style="skillTab === t.key
-                  ? { backgroundColor: 'rgba(37, 99, 235, 0.15)', color: 'var(--nav-active)' }
+                  ? { backgroundColor: 'var(--accent-soft-strong)', color: 'var(--nav-active)' }
                   : { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-muted)' }"
               >{{ t.on }}/{{ t.total }}</span>
             </button>
@@ -337,38 +353,60 @@ onMounted(loadAll)
             <div
               v-for="c in g.items"
               :key="c.id"
-              class="rounded-xl px-4 py-3.5 transition-colors"
+              class="rounded-xl px-4 py-3.5 transition-all sk-card"
               :style="{
                 backgroundColor: 'var(--bg)',
-                border: c.enabled ? '1.5px solid var(--accent-light)' : '1px solid var(--border)',
+                border: c.enabled ? `1px solid ${tint(TYPE_COLORS[c.type], 0.45)}` : '1px solid var(--border)',
+                boxShadow: c.enabled ? `0 2px 10px ${tint(TYPE_COLORS[c.type], 0.10)}` : 'none',
               }"
             >
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm font-semibold" :style="{ color: c.enabled ? 'var(--text)' : 'var(--text-secondary)' }">{{ c.name }}</span>
+              <div class="flex gap-3">
+                <!-- 类型色 icon 块 -->
                 <span
-                  class="text-xs px-2 py-0.5 rounded-md font-medium"
-                  :style="{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }"
-                >{{ c.type }}</span>
-                <span
-                  v-if="c.scope"
-                  class="text-xs px-1.5 py-0.5 rounded"
-                  :style="{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border)', color: 'var(--text-muted)' }"
-                >{{ scopeLabel[c.scope] }}</span>
-              </div>
-              <p class="text-xs leading-relaxed m-0 mt-1.5" :style="{ color: 'var(--text-muted)' }">{{ c.desc }}</p>
-              <div class="flex items-center justify-between mt-3">
-                <span class="text-xs" :style="{ color: c.enabled ? 'var(--text)' : 'var(--text-muted)' }">{{ c.enabled ? '已启用' : '未启用' }}</span>
-                <button
-                  @click="toggleConnector(c)"
-                  class="w-9 h-5 rounded-full relative shrink-0 cursor-pointer border-0 transition-colors"
-                  :style="{ backgroundColor: c.enabled ? 'var(--primary-light)' : 'var(--bg-tertiary)' }"
-                  :title="c.enabled ? '停用' : '启用'"
-                >
-                  <span
-                    class="absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white transition-all"
-                    :style="{ left: c.enabled ? '18px' : '3px', boxShadow: '0 1px 2px rgba(0,0,0,0.25)' }"
-                  ></span>
-                </button>
+                  class="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0"
+                  :style="{
+                    backgroundColor: tint(TYPE_COLORS[c.type], 0.12),
+                    color: TYPE_COLORS[c.type],
+                  }"
+                >{{ TYPE_INITIAL[c.type] }}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-semibold" :style="{ color: 'var(--text)' }">{{ c.name }}</span>
+                    <span
+                      class="text-xs px-2 py-0.5 rounded-md font-medium"
+                      :style="{ backgroundColor: tint(TYPE_COLORS[c.type], 0.10), color: TYPE_COLORS[c.type] }"
+                    >{{ c.type }}</span>
+                    <span
+                      v-if="c.scope"
+                      class="text-xs px-1.5 py-0.5 rounded"
+                      :style="{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border)', color: 'var(--text-muted)' }"
+                    >{{ scopeLabel[c.scope] }}</span>
+                  </div>
+                  <p class="text-xs leading-relaxed m-0 mt-1.5" :style="{ color: 'var(--text-muted)' }">{{ c.desc }}</p>
+                  <div class="flex items-center justify-between mt-2.5">
+                    <span
+                      class="text-xs flex items-center gap-1.5"
+                      :style="{ color: c.enabled ? TYPE_COLORS[c.type] : 'var(--text-muted)' }"
+                    >
+                      <span
+                        class="w-1.5 h-1.5 rounded-full"
+                        :style="{ backgroundColor: c.enabled ? TYPE_COLORS[c.type] : 'var(--text-muted)', opacity: c.enabled ? 1 : 0.4 }"
+                      ></span>
+                      {{ c.enabled ? '已启用' : '未启用' }}
+                    </span>
+                    <button
+                      @click="toggleConnector(c)"
+                      class="w-9 h-5 rounded-full relative shrink-0 cursor-pointer border-0 transition-colors"
+                      :style="{ backgroundColor: c.enabled ? 'var(--accent)' : 'var(--bg-tertiary)' }"
+                      :title="c.enabled ? '停用' : '启用'"
+                    >
+                      <span
+                        class="absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white transition-all"
+                        :style="{ left: c.enabled ? '18px' : '3px', boxShadow: '0 1px 2px rgba(0,0,0,0.25)' }"
+                      ></span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -26,7 +26,7 @@ const skillOptions = [
 
 const draft = ref('')
 const addMenuOpen = ref(false)       // ⊕ 装配菜单
-const menuSection = ref(null)        // 二级面板：null | 'mcp' | 'skill'
+const menuSection = ref('mcp')       // 面板内 tab：'mcp' | 'skill'
 const modelMenuOpen = ref(false)
 
 const mcpCount = computed(() => props.mcps.filter(id => mcpOptions.some(o => o.id === id)).length)
@@ -35,17 +35,12 @@ const totalCount = computed(() => mcpCount.value + skillCount.value)
 
 function closePops() {
   addMenuOpen.value = false
-  menuSection.value = null
   modelMenuOpen.value = false
 }
 
 function pickModel(m) {
   modelMenuOpen.value = false
   emit('pick-model', m)
-}
-
-function openSection(s) {
-  menuSection.value = s
 }
 
 function submit() {
@@ -69,7 +64,7 @@ function submit() {
       <!-- ⊕ 装配菜单：MCP 服务 / 技能 二级面板多选（WorkBuddy 式） -->
       <div class="tc-wrap">
         <button
-          @click="addMenuOpen = !addMenuOpen; menuSection = null"
+          @click="addMenuOpen = !addMenuOpen; menuSection = 'mcp'"
           class="tc-add"
           :class="{ 'tc-add-on': totalCount }"
           :disabled="locked"
@@ -79,35 +74,34 @@ function submit() {
           <span v-if="totalCount" class="tc-badge">{{ totalCount }}</span>
         </button>
 
-        <!-- 一级竖排菜单 -->
+        <!-- 单面板装配菜单：顶部 tab 切换 MCP / 技能，不再二级套娃 -->
         <div v-if="addMenuOpen" class="tc-menu">
-          <button @click="openSection('mcp')" class="tc-menu-item">
-            <svg class="tc-menu-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-            <span>MCP 服务</span>
-            <em class="tc-menu-count" v-if="mcpCount">{{ mcpCount }}</em>
-            <svg class="tc-menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-          </button>
-          <button @click="openSection('skill')" class="tc-menu-item">
-            <svg class="tc-menu-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 112-2h12a2 2 0 112 2v12a2 2 0 11-2 2H6a2 2 0 11-2-2V6z" /></svg>
-            <span>技能</span>
-            <em class="tc-menu-count" v-if="skillCount">{{ skillCount }}</em>
-            <svg class="tc-menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-          </button>
-        </div>
-
-        <!-- 二级面板：多选列表 -->
-        <div v-if="addMenuOpen && menuSection" class="tc-submenu">
-          <p class="tc-sub-title">{{ menuSection === 'mcp' ? 'MCP 服务 · 可多选' : '技能 · 可多选' }}</p>
-          <button
-            v-for="o in (menuSection === 'mcp' ? mcpOptions : skillOptions)"
-            :key="o.id"
-            @click="emit('toggle-tool', o.id)"
-            class="tc-item"
-            :class="{ 'tc-item-on': mcps.includes(o.id) }"
-          >
-            {{ o.label }}
-            <svg v-if="mcps.includes(o.id)" class="tc-check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-          </button>
+          <div class="tc-tabs">
+            <button
+              class="tc-tab"
+              :class="{ 'tc-tab-on': menuSection === 'mcp' }"
+              @click="menuSection = 'mcp'"
+            >MCP 服务<em v-if="mcpCount" class="tc-tab-count">{{ mcpCount }}</em></button>
+            <button
+              class="tc-tab"
+              :class="{ 'tc-tab-on': menuSection === 'skill' }"
+              @click="menuSection = 'skill'"
+            >技能<em v-if="skillCount" class="tc-tab-count">{{ skillCount }}</em></button>
+          </div>
+          <div class="tc-list">
+            <button
+              v-for="o in (menuSection === 'mcp' ? mcpOptions : skillOptions)"
+              :key="o.id"
+              @click="emit('toggle-tool', o.id)"
+              class="tc-item"
+              :class="{ 'tc-item-on': mcps.includes(o.id) }"
+            >
+              <span class="tc-item-label">{{ o.label }}</span>
+              <span class="tc-check-box" :class="{ 'tc-check-box-on': mcps.includes(o.id) }">
+                <svg v-if="mcps.includes(o.id)" class="tc-check" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -157,12 +151,13 @@ function submit() {
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
   padding: 12px 14px 10px;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
   text-align: left;
 }
 
 .tc-card:focus-within {
-  border-color: var(--primary-light);
+  border-color: rgba(0, 0, 0, 0.16);
+  box-shadow: var(--shadow-md);
 }
 
 .tc-input {
@@ -219,9 +214,9 @@ function submit() {
   cursor: not-allowed;
 }
 
-/* 已装配时金色描边呼应选中态 */
+/* 已装配时品牌绿描边呼应选中态 */
 .tc-add-on {
-  border-color: var(--accent);
+  border-color: var(--text);
   color: var(--nav-active);
 }
 
@@ -239,7 +234,7 @@ function submit() {
   height: 15px;
   padding: 0 4px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #52525b, var(--accent));
+  background: var(--accent);
   color: #fff;
   font-size: 9px;
   font-weight: 700;
@@ -253,81 +248,67 @@ function submit() {
   position: absolute;
   bottom: calc(100% + 8px);
   left: 0;
-  width: 180px;
+  width: 264px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: var(--shadow-lg);
-  padding: 5px;
+  padding: 6px;
   z-index: 70;
 }
 
-.tc-menu-item {
+/* 顶部 tab：MCP 服务 / 技能 */
+.tc-tabs {
   display: flex;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 6px;
+  background: var(--bg-secondary);
+  border-radius: 9px;
+}
+
+.tc-tab {
+  flex: 1;
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 9px 10px;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
   background: none;
-  cursor: pointer;
+  color: var(--text-muted);
   font-family: inherit;
-  text-align: left;
-  font-size: 12.5px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.tc-tab:hover {
   color: var(--text-secondary);
 }
 
-.tc-menu-item:hover {
-  background: var(--bg-tertiary);
+.tc-tab-on {
+  background: var(--bg);
   color: var(--text);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
 }
 
-.tc-menu-icon {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.tc-menu-count {
-  margin-left: auto;
+.tc-tab-count {
   font-style: normal;
   font-size: 10px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  color: var(--nav-active);
-  background: rgba(37, 99, 235, 0.14);
-}
-
-.tc-menu-arrow {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-  color: var(--text-muted);
-}
-
-/* 二级面板：一级菜单右侧展开的多选列表 */
-.tc-submenu {
-  position: absolute;
-  bottom: 0;
-  left: calc(100% + 6px);
-  width: 220px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-lg);
-  padding: 5px;
-  z-index: 71;
-}
-
-.tc-sub-title {
-  margin: 4px 10px 2px;
-  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft-strong);
+  color: var(--nav-active);
+}
+
+.tc-list {
+  max-height: 232px;
+  overflow-y: auto;
+  padding: 0 2px 2px;
 }
 
 /* ── 模型名：右下角灰字 ── */
@@ -376,7 +357,7 @@ function submit() {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--primary);
+  background: var(--accent);
   transition: background-color 0.15s;
 }
 
@@ -448,6 +429,36 @@ function submit() {
   color: var(--nav-active);
   font-weight: 500;
   background: var(--bg-secondary);
+}
+
+.tc-item-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 多选勾选框：未选描边空心，选中薄荷绿实底白勾 */
+.tc-check-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+
+.tc-check-box-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.tc-check-box .tc-check {
+  margin: 0;
+  width: 10px;
+  height: 10px;
 }
 
 .tc-check {

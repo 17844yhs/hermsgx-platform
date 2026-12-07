@@ -62,8 +62,8 @@ onMounted(load)
 
     <!-- 填写指引：记忆存"关于你的持久事实"，本次诉求在提问时直接说 -->
     <div class="rounded-lg border px-4 py-3 mb-6 text-xs leading-relaxed" :style="{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }">
-      <p><span class="font-medium" :style="{ color: 'var(--primary)' }">适合写：</span>身份与处境（在哪个城市、什么行业）、长期情况（月收入、用工形式）、案件背景事实（合同何时签的、拖欠多久）。</p>
-      <p class="mt-1"><span class="font-medium" :style="{ color: 'var(--primary)' }">不用写：</span>本次的具体诉求——每次提问时直接说就行，那是当前对话的事，不是长期背景。</p>
+      <p><span class="font-medium" :style="{ color: 'var(--nav-active)' }">适合写：</span>身份与处境（在哪个城市、什么行业）、长期情况（月收入、用工形式）、案件背景事实（合同何时签的、拖欠多久）。</p>
+      <p class="mt-1"><span class="font-medium" :style="{ color: 'var(--nav-active)' }">不用写：</span>本次的具体诉求——每次提问时直接说就行，那是当前对话的事，不是长期背景。</p>
     </div>
 
     <!-- 添加表单 -->
@@ -75,7 +75,7 @@ onMounted(load)
           @click="tag = t"
           class="text-xs px-3 py-1 rounded-full border cursor-pointer transition-all"
           :style="tag === t
-            ? { borderColor: 'var(--primary)', backgroundColor: 'var(--primary)', color: '#fff' }
+            ? { borderColor: 'var(--primary)', backgroundColor: 'var(--primary-dark)', color: '#fff' }
             : { borderColor: 'var(--border)', color: 'var(--text-secondary)' }"
         >{{ t }}</button>
       </div>
@@ -93,7 +93,7 @@ onMounted(load)
           @click="submit"
           :disabled="submitting || !content.trim() || items.length >= MAX_COUNT"
           class="text-sm px-4 py-1.5 rounded-md text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          :style="{ backgroundColor: 'var(--primary)' }"
+          :style="{ backgroundColor: 'var(--primary-dark)' }"
         >{{ submitting ? '保存中…' : '添加' }}</button>
       </div>
     </div>

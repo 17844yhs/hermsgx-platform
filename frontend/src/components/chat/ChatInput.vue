@@ -50,7 +50,7 @@ function onKeydown(e) {
         @click="send()"
         :disabled="!input.trim()"
         class="px-5 py-2.5 rounded-xl text-sm font-medium text-white transition-opacity disabled:opacity-40 cursor-pointer"
-        :style="{ backgroundColor: 'var(--primary)' }"
+        :style="{ backgroundColor: 'var(--accent)' }"
       >
         发送
       </button>

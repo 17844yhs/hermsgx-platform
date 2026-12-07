@@ -24,7 +24,7 @@ const showChat = computed(() => route.path === '/')
 // 主页对话区 = 通用任务（自选模型/MCP）；代码编排的固定员工（法律助手等）
 // 走左侧「员工名册」点击跳转专属工作台，不在主页开聊天框
 const agents = [
-  { id: 'graphclaw', name: 'GraphClaw', initial: '爪', desc: '通用编排 · 定时任务 · 技能装配', to: '/graphclaw' },
+  { id: 'graphclaw', name: '编排 Agent', initial: '编', desc: '通用编排 · 定时任务 · 技能装配', to: '/graphclaw' },
 ]
 const currentAgent = ref(agents[0])   // 供"下一个任务"使用的员工
 const agentMenuOpen = ref(false)
@@ -161,7 +161,7 @@ function send(text) {
       msg.text =
         task.agentId === 'legal'
           ? '已按所选模型与技能完成预览流程。进入法律员工工作台即可查看基于知识库的完整回答。'
-          : '技能装配完成。进入 GraphClaw 工作台即可编排执行完整任务。'
+          : '技能装配完成。进入编排 Agent 工作台即可编排执行完整任务。'
       msg.cta = agent
       streaming.value = false
       scrollBottom()
@@ -213,7 +213,7 @@ function isNavActive(item) {
           class="wb-task-item"
           :class="{ 'wb-task-on': t.id === currentTaskId }"
         >
-          <span class="wb-task-agent" :style="{ background: t.agentId === 'graphclaw' ? 'linear-gradient(135deg, #52525b, var(--accent))' : 'linear-gradient(135deg, var(--primary), var(--primary-light))' }">{{ agents.find(a => a.id === t.agentId).initial }}</span>
+          <span class="wb-task-agent" :style="{ background: t.agentId === 'graphclaw' ? 'linear-gradient(135deg, #52525b, #1f2328)' : 'linear-gradient(135deg, #00e0bb, #00b48a)' }">{{ agents.find(a => a.id === t.agentId).initial }}</span>
           <span class="wb-task-title">{{ t.title }}</span>
         </button>
         <p v-if="!tasks.length" class="wb-zone-empty">发送消息即创建任务</p>
@@ -224,7 +224,7 @@ function isNavActive(item) {
         <router-link to="/agents" class="wb-nav-item wb-nav-feature" :class="{ 'wb-nav-on': isNavActive({ to: '/agents' }) }">
           <svg class="wb-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3" /></svg>
           <span>员工名册</span>
-          <em class="wb-nav-note">编排 Agent</em>
+          <em class="wb-nav-note">固定流程</em>
         </router-link>
         <router-link v-for="item in sideNav" :key="item.label" :to="item.to" class="wb-nav-item" :class="{ 'wb-nav-on': isNavActive(item) }">
           <svg v-if="item.icon === 'clock'" class="wb-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -278,7 +278,7 @@ function isNavActive(item) {
               class="ag-agent-opt"
               :class="{ 'ag-agent-opt-on': a.id === displayAgent.id }"
             >
-              <span class="ag-opt-badge" :style="{ background: a.id === 'legal' ? 'linear-gradient(135deg, var(--primary), var(--primary-light))' : 'linear-gradient(135deg, #52525b, var(--accent))' }">{{ a.initial }}</span>
+              <span class="ag-opt-badge" :style="{ background: a.id === 'legal' ? 'linear-gradient(135deg, #00e0bb, #00b48a)' : 'linear-gradient(135deg, #52525b, #1f2328)' }">{{ a.initial }}</span>
               <span class="ag-opt-body">
                 <b>{{ a.name }}</b>
                 <small>{{ a.desc }}</small>
@@ -323,7 +323,7 @@ function isNavActive(item) {
 
               <template v-else>
                 <div class="ag-agent-row">
-                  <span class="ag-avatar" :style="{ background: currentTask.agentId === 'graphclaw' ? 'linear-gradient(135deg, #52525b, var(--accent))' : 'linear-gradient(135deg, var(--primary), var(--primary-light))' }">{{ displayAgent.initial }}</span>
+                  <span class="ag-avatar" :style="{ background: currentTask.agentId === 'graphclaw' ? 'linear-gradient(135deg, #52525b, #1f2328)' : 'linear-gradient(135deg, #00e0bb, #00b48a)' }">{{ displayAgent.initial }}</span>
                   <span class="ag-agent-name">{{ displayAgent.name }}</span>
                   <!-- 任务配置回显（Trae 式：卡片头部元信息） -->
                   <span class="ag-task-meta">{{ currentTask.model }} · {{ currentTask.mcps.length }} 项装配</span>
@@ -405,8 +405,8 @@ function isNavActive(item) {
   color: #fff;
   font-weight: 700;
   font-size: 15px;
-  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  background: linear-gradient(135deg, #00e0bb, #00b48a);
+  box-shadow: 0 1px 4px rgba(0, 208, 160, 0.35);
 }
 
 .wb-brand-name {
@@ -421,8 +421,8 @@ function isNavActive(item) {
   padding: 1px 6px;
   border-radius: 999px;
   color: var(--nav-active);
-  background: rgba(37, 99, 235, 0.14);
-  border: 1px solid rgba(37, 99, 235, 0.3);
+  background: var(--accent-soft-strong);
+  border: 1px solid var(--accent-ring);
 }
 
 .wb-newchat {
@@ -540,17 +540,17 @@ function isNavActive(item) {
   color: var(--text);
 }
 
-/* 当前子视图高亮：金色文字 + 淡金底（呼应全局导航语言；由 isNavActive 精确控制） */
+/* 当前子视图高亮：品牌绿文字 + 浅绿底（呼应全局导航语言；由 isNavActive 精确控制） */
 .wb-nav-on {
   color: var(--nav-active);
-  background: rgba(37, 99, 235, 0.10);
+  background: var(--accent-soft);
   font-weight: 600;
 }
 
 .wb-nav-feature {
   color: var(--text);
   font-weight: 600;
-  border: 1px dashed var(--accent);
+  border: 1px dashed var(--text-muted);
   margin-bottom: 4px;
 }
 
@@ -567,7 +567,7 @@ function isNavActive(item) {
   padding: 1px 6px;
   border-radius: 999px;
   color: var(--nav-active);
-  background: rgba(37, 99, 235, 0.14);
+  background: var(--accent-soft-strong);
 }
 
 .flex-1 {
@@ -948,7 +948,7 @@ function isNavActive(item) {
 }
 
 .st-running {
-  background: rgba(37, 99, 235, 0.18);
+  background: var(--accent);
 }
 
 .ag-step-dot {
@@ -962,7 +962,7 @@ function isNavActive(item) {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--primary);
   border-top-color: transparent;
   animation: ag-rotate 0.7s linear infinite;
 }

@@ -1,45 +1,55 @@
 @import 'tailwindcss';
 
 :root {
-  /* 中性灰白面板 + 克制的品牌蓝点缀（按钮/选中/链接），呼应 Trae 的用色逻辑 */
-  --primary: #2563eb;
-  --primary-light: #3b82f6;
-  --primary-dark: #1d4ed8;
-  --accent: #2563eb;
-  --accent-light: #93c5fd;
+  /* WorkBuddy v5 设计令牌（逐项量自官方 asar 包）：
+     黑 = 纯黑 + 透明度梯度（100%/70%/45%），不是带蓝的闷灰；
+     描边统一 8% 黑；品牌色 = 薄荷绿 #00c29a（小面积点缀）；
+     侧栏 gray-2 #f7f7f7，选中态用灰阶不用品牌色。 */
+  --primary: #000000;
+  --primary-light: #333333;
+  --primary-dark: #000000;
+  --accent: #00d0a0;
+  --accent-light: #00e0bb;
+  /* 选中/徽标/悬浮底 = 中性灰（8% 黑一档） */
+  --accent-soft: rgba(0, 0, 0, 0.04);
+  --accent-soft-strong: rgba(0, 0, 0, 0.06);
+  --accent-ring: rgba(0, 0, 0, 0.09);
   --bg: #ffffff;
   --bg-secondary: #f7f7f8;
-  --bg-tertiary: #ececee;
-  --text: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #a1a1aa;
-  --border: #e4e4e7;
-  --header-bg: rgba(255, 255, 255, 0.88);
-  --nav-active: #2563eb;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+  --bg-tertiary: #efefef;
+  --text: #000000;
+  --text-secondary: rgba(0, 0, 0, 0.68);
+  --text-muted: rgba(0, 0, 0, 0.42);
+  --border: rgba(0, 0, 0, 0.07);
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --nav-active: #000000;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.08);
 }
 
-/* 暗色主题：由 main.js 初始化时在 <html> 上写 data-theme（用户手动切换或跟随系统偏好） */
+/* 暗色主题：向 Codex / Tokyo Night 靠（底 #16161e、前景 #c0caf5 蓝紫调） */
 :root[data-theme='dark'] {
-    --primary: #3b82f6;
-    --primary-light: #60a5fa;
-    --primary-dark: #2563eb;
-    --accent: #60a5fa;
-    --accent-light: #3b82f6;
-    --bg: #141416;
-    --bg-secondary: #1c1c1f;
-    --bg-tertiary: #29292d;
-    --text: #e8e8ea;
-    --text-secondary: #a1a1aa;
-    --text-muted: #6e6e73;
-    --border: #2a2a2e;
-    --header-bg: rgba(20, 20, 22, 0.85);
-    --nav-active: #93c5fd;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.4);
+  --primary: #2b2f3d;
+  --primary-light: #41475c;
+  --primary-dark: #1a1d28;
+  --accent: #00c29a;
+  --accent-light: #00e0bb;
+  --accent-soft: rgba(192, 202, 245, 0.08);
+  --accent-soft-strong: rgba(192, 202, 245, 0.12);
+  --accent-ring: rgba(192, 202, 245, 0.18);
+  --bg: #16161e;
+  --bg-secondary: #1b1c26;
+  --bg-tertiary: #23242f;
+  --text: #c0caf5;
+  --text-secondary: rgba(192, 202, 245, 0.72);
+  --text-muted: rgba(192, 202, 245, 0.45);
+  --border: rgba(192, 202, 245, 0.12);
+  --header-bg: rgba(22, 22, 30, 0.85);
+  --nav-active: #c0caf5;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5);
 }
 
 /* ── 顶部导航栏（主题感知，替代组件内硬编码白色） ── */
@@ -57,10 +67,10 @@
   background: var(--bg-tertiary);
 }
 
-/* 当前路由高亮：金色文字 + 淡金底，呼应品牌强调色 */
+/* 当前路由高亮：品牌绿文字 + 浅绿底 */
 .nav-link.router-link-active {
   color: var(--nav-active);
-  background: rgba(37, 99, 235, 0.12);
+  background: var(--accent-soft-strong);
   font-weight: 500;
 }
 
@@ -77,28 +87,46 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  /* Trae 式字体：干净的系统无衬线（Segoe UI / 苹方 / 雅黑），正文 14px / 400；
+     层级靠字号与字重区分，不再用等宽当 UI 字体 */
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
   background-color: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Trae 式字重：标题 600（粗而不闷）、次级 500；
+   置于 @import tailwindcss 之后，后定义覆盖同名工具类 */
+.font-bold { font-weight: 600; }
+.font-semibold { font-weight: 500; }
+b, strong { font-weight: 500; }
+
+/* 原 serif 品牌字位：跟随无衬线体系，靠字号区分层级 */
 .font-serif {
-  font-family: 'Noto Serif SC', Georgia, 'Times New Roman', serif;
+  font-family: inherit;
+  letter-spacing: -0.02em;
 }
 
-/* ── 认证页（登录/注册）：主题感知，深蓝+金品牌语言 ── */
+/* 代码 / 命令保持等宽（UI 无衬线、代码等宽，正是 Trae 的搭配） */
+code, kbd, pre, .markdown-body code, .markdown-body pre {
+  font-family: 'Cascadia Code', 'Cascadia Mono', ui-monospace, Consolas, 'JetBrains Mono', monospace;
+}
+
+/* ── 认证页（登录/注册）：主题感知，绿色品牌语言 ── */
 .auth-page {
   min-height: calc(100vh - 3.5rem);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  /* 淡蓝+淡金双光晕铺底，克制不抢卡片 */
+  /* 淡绿+中性灰双光晕铺底，克制不抢卡片 */
   background:
-    radial-gradient(1100px 560px at 72% -8%, rgba(0, 0, 0, 0.07), transparent 60%),
-    radial-gradient(880px 480px at 8% 108%, rgba(37, 99, 235, 0.10), transparent 62%),
+    radial-gradient(1100px 560px at 72% -8%, rgba(0, 0, 0, 0.05), transparent 60%),
+    radial-gradient(880px 480px at 8% 108%, var(--accent-soft), transparent 62%),
     var(--bg);
 }
 
@@ -112,7 +140,7 @@ body {
   box-shadow: var(--shadow-lg);
 }
 
-/* 品牌徽标：深蓝渐变圆角底 + serif「法」字 */
+/* 品牌徽标：品牌绿渐变圆角底 + serif「法」字 */
 .auth-badge {
   width: 3rem;
   height: 3rem;
@@ -121,12 +149,12 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 0.9rem;
-  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  background: linear-gradient(135deg, #00e0bb, #00b48a);
   color: #fff;
-  font-family: 'Noto Serif SC', Georgia, serif;
+  font-family: inherit;
   font-size: 1.5rem;
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 16px rgba(0, 208, 160, 0.3);
 }
 
 .auth-title {
@@ -154,9 +182,9 @@ body {
 }
 
 .auth-input:focus {
-  border-color: var(--primary-light);
+  border-color: var(--primary);
   background: var(--bg);
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .auth-btn {
@@ -168,13 +196,13 @@ body {
   font-weight: 600;
   font-size: 0.875rem;
   cursor: pointer;
-  background: linear-gradient(135deg, var(--primary), var(--primary-light));
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  box-shadow: 0 4px 12px var(--accent-ring);
   transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
 }
 
 .auth-btn:hover:not(:disabled) {
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 6px 18px var(--accent-ring);
 }
 
 .auth-btn:active:not(:disabled) {
@@ -211,6 +239,11 @@ body {
 
 #app {
   min-height: 100vh;
+}
+
+/* 技能市场卡片：hover 微浮起 */
+.sk-card:hover {
+  transform: translateY(-1px);
 }
 
 /* Markdown rendering styles */

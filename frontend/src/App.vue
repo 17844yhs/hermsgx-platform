@@ -28,12 +28,12 @@ watch(() => route.fullPath, () => { mobileMenuOpen.value = false })
           <router-link to="/" class="flex items-center gap-2 no-underline font-semibold text-lg" :style="{ color: 'var(--text)' }">
             <span
               class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold"
-              :style="{ background: 'linear-gradient(135deg, var(--primary-light) 0%, var(--primary-dark) 100%)', boxShadow: '0 1px 4px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.15)' }"
+              :style="{ background: 'linear-gradient(135deg, #00e0bb 0%, #00b48a 100%)', boxShadow: '0 1px 4px rgba(0, 208, 160, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.2)' }"
             >H</span>
             <span class="font-serif">Hermsgx</span>
-            <span class="hidden sm:inline-block w-px h-5 mx-1" :style="{ backgroundColor: 'var(--accent)' }"></span>
-            <span class="hidden sm:inline-block text-xs font-normal tracking-wider uppercase" :style="{ color: 'var(--accent)' }">
-              {{ { workbench: 'Digital Workforce', roster: 'Agent Roster', graphclaw: 'GraphClaw Agent', legal: 'Legal Employee' }[context] }}
+            <span class="hidden sm:inline-block w-px h-5 mx-1" :style="{ backgroundColor: 'var(--border)' }"></span>
+            <span class="hidden sm:inline-block text-xs font-normal tracking-wider uppercase" :style="{ color: 'var(--text-muted)' }">
+              {{ { workbench: '数字工作台', roster: '员工名册', graphclaw: '编排 Agent', legal: '法律员工' }[context] }}
             </span>
           </router-link>
           <!-- 业务上下文：面包屑式返回工作台入口 -->
@@ -64,7 +64,7 @@ watch(() => route.fullPath, () => { mobileMenuOpen.value = false })
           </template>
           <template v-else>
             <router-link to="/login" class="nav-ghost-btn text-sm px-4 py-1.5 rounded-md no-underline">登录</router-link>
-            <router-link to="/register" class="text-sm px-4 py-1.5 rounded-md text-white no-underline transition-all hover:shadow-md" :style="{ backgroundColor: 'var(--primary)' }">注册</router-link>
+            <router-link to="/register" class="text-sm px-4 py-1.5 rounded-md text-white no-underline transition-all hover:shadow-md" :style="{ backgroundColor: 'var(--primary-dark)' }">注册</router-link>
           </template>
         </div>
       </div>

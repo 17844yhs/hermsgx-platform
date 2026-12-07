@@ -10,7 +10,7 @@ const routes = [
     children: [
       {
         path: 'graphclaw',
-        name: 'GraphClaw',
+        name: 'Orchestrator',
         component: () => import('../views/GraphClaw.vue'),
       },
       {

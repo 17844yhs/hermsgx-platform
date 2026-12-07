@@ -37,7 +37,7 @@ function doDelete() {
       <button
         @click="chat.newSession()"
         class="w-full py-2 px-3 rounded-lg text-sm font-medium text-white transition-opacity cursor-pointer"
-        :style="{ backgroundColor: 'var(--primary)' }"
+        :style="{ backgroundColor: 'var(--primary-dark)' }"
       >
         + 新建对话
       </button>

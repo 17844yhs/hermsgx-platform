@@ -88,7 +88,7 @@ function handleKeydown(e) {
           @click="doSearch()"
           :disabled="loading"
           class="px-6 py-2.5 rounded-lg text-white font-medium text-sm transition-opacity disabled:opacity-50 cursor-pointer"
-          :style="{ backgroundColor: 'var(--primary)' }"
+          :style="{ backgroundColor: 'var(--primary-dark)' }"
         >
           {{ loading ? '搜索中...' : '搜索' }}
         </button>
@@ -158,7 +158,7 @@ function handleKeydown(e) {
       >
         <div class="flex items-start justify-between mb-2">
           <h3 class="font-semibold text-sm" :style="{ color: 'var(--text)' }">{{ caseItem.title || '无标题' }}</h3>
-          <span class="text-xs px-2 py-0.5 rounded" :style="{ color: 'var(--primary)', backgroundColor: 'rgba(79,70,229,0.1)' }">
+          <span class="text-xs px-2 py-0.5 rounded" :style="{ color: 'var(--nav-active)', backgroundColor: 'var(--accent-soft)' }">
             {{ caseItem.case_type || '其他' }}
           </span>
         </div>

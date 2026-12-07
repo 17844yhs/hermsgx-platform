@@ -18,36 +18,6 @@ const employees = [
     online: true,
     to: '/legal',
   },
-  {
-    id: 'hr',
-    initial: '人',
-    name: 'HR 专员',
-    role: 'AI HR Specialist',
-    desc: '入离职流程答疑 · 制度查询 · 面试安排',
-    stack: ['LangGraph 图编排', '规划中'],
-    flow: ['制度问答', '流程引导', '工单流转'],
-    online: false,
-  },
-  {
-    id: 'finance',
-    initial: '财',
-    name: '财务助理',
-    role: 'AI Finance Assistant',
-    desc: '报销流程指引 · 发票查验 · 预算口径问答',
-    stack: ['LangGraph 图编排', '规划中'],
-    flow: ['报销指引', '发票查验', '口径问答'],
-    online: false,
-  },
-  {
-    id: 'it',
-    initial: 'T',
-    name: 'IT 服务台',
-    role: 'AI IT Helpdesk',
-    desc: '账号问题 · 常见故障自查 · 工单引导',
-    stack: ['LangGraph 图编排', '规划中'],
-    flow: ['故障自查', '工单引导'],
-    online: false,
-  },
 ]
 </script>
 
@@ -56,19 +26,19 @@ const employees = [
     <!-- Hero -->
     <section
       class="relative overflow-hidden"
-      :style="{ background: 'linear-gradient(135deg, #0f2440 0%, #1a365d 50%, #2c5282 100%)' }"
+      :style="{ background: 'linear-gradient(135deg, #0a0a0a 0%, #141414 50%, #1d1d1d 100%)' }"
     >
-      <div class="absolute inset-0 opacity-[0.08]">
-        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full border-[40px]" :style="{ borderColor: 'var(--accent)' }"></div>
-        <div class="absolute -bottom-32 -left-32 w-[500px] h-[500px] rounded-full border-[60px]" :style="{ borderColor: 'var(--accent)' }"></div>
+      <div class="absolute inset-0 opacity-[0.05]">
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full border-[40px]" :style="{ borderColor: 'rgba(255, 255, 255, 0.5)' }"></div>
+        <div class="absolute -bottom-32 -left-32 w-[500px] h-[500px] rounded-full border-[60px]" :style="{ borderColor: 'rgba(255, 255, 255, 0.5)' }"></div>
       </div>
 
       <div class="relative max-w-5xl mx-auto px-4 py-12 md:py-14 text-center">
         <h1 class="font-serif text-3xl md:text-4xl font-bold leading-tight text-white mb-4">
           员工名册
-          <span :style="{ color: 'var(--accent-light)' }">· 代码编排的数字员工</span>
+          <span :style="{ color: 'rgba(255, 255, 255, 0.55)' }">· 代码编排的数字员工</span>
         </h1>
-        <div class="w-20 h-0.5 mx-auto mb-4" :style="{ backgroundColor: 'var(--accent)' }"></div>
+        <div class="w-20 h-0.5 mx-auto mb-4" :style="{ backgroundColor: 'rgba(255, 255, 255, 0.55)' }"></div>
         <p class="text-sm md:text-base max-w-2xl mx-auto" :style="{ color: 'rgba(255,255,255,0.75)' }">
           每一位员工都是代码开发的 LangGraph 编排体——固定流程、深度调优、开箱即用。点击卡片进入专属工作台。
         </p>
@@ -96,9 +66,9 @@ const employees = [
             <div
               class="w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg font-bold font-serif shrink-0"
               :style="{
-                background: e.online ? 'linear-gradient(135deg, var(--primary), var(--primary-light))' : 'var(--bg-tertiary)',
+                background: e.online ? 'linear-gradient(135deg, #00e0bb, #00b48a)' : 'var(--bg-tertiary)',
                 color: e.online ? '#fff' : 'var(--text-muted)',
-                boxShadow: e.online ? '0 4px 12px rgba(0, 0, 0, 0.25)' : 'none'
+                boxShadow: e.online ? '0 4px 12px rgba(0, 208, 160, 0.3)' : 'none'
               }"
             >{{ e.initial }}</div>
             <div class="flex-1 min-w-0">
@@ -111,7 +81,7 @@ const employees = [
                     : { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-muted)' }"
                 >{{ e.online ? '● 在岗' : '即将上线' }}</span>
               </div>
-              <p class="text-xs m-0 mt-0.5 tracking-wide" :style="{ color: 'var(--accent)' }">{{ e.role }}</p>
+              <p class="text-xs m-0 mt-0.5 tracking-wide" :style="{ color: 'var(--nav-active)' }">{{ e.role }}</p>
             </div>
             <!-- 跳转指示 -->
             <svg v-if="e.online" class="w-4 h-4 shrink-0 mt-1" fill="none" stroke="var(--text-muted)" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
@@ -140,7 +110,7 @@ const employees = [
               :key="t"
               class="text-xs px-2 py-0.5 rounded-md font-medium"
               :style="t.includes('LangGraph')
-                ? { backgroundColor: 'rgba(0, 0, 0, 0.12)', color: 'var(--primary-light)' }
+                ? { backgroundColor: 'var(--accent-soft)', color: 'var(--nav-active)' }
                 : { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }"
             >{{ t }}</span>
           </div>
@@ -162,7 +132,7 @@ const employees = [
         class="mt-6 rounded-xl border px-5 py-4 text-sm flex items-start gap-3"
         :style="{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }"
       >
-        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="var(--text-secondary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
         <p class="m-0 leading-relaxed">
           名册员工是<b>代码编排的固定流程</b>，点击即进入专属工作台；自由装配模型与 MCP 的通用任务请在
           <router-link to="/" class="font-semibold no-underline" :style="{ color: 'var(--nav-active)' }">主页对话区</router-link>
