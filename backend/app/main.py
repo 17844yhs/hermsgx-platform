@@ -81,6 +81,12 @@ async def lifespan(app:FastAPI):
             "请在 .env 中配置强随机密钥（openssl rand -hex 32）"
         )
     await init_db()
+    # GraphClaw 默认能力目录（幂等：表空才插，重启不重复）
+    from app.services.graphclaw import seed_graphclaw
+    skill_count, task_count = await seed_graphclaw()
+    logger.info(
+        "GraphClaw 能力目录初始化完成：skills=%d, tasks=%d", skill_count, task_count
+    )
     await init_vector_store()
     await init_checkpointer()
     # 长期记忆 Store：复用 checkpointer 连接池，幂等建表（14.3 用户主权模式）
@@ -118,7 +124,7 @@ register_exception_handlers(app)
 # traceId 中间件：每个请求生成/透传排查 ID，响应头与错误体都会携带
 app.add_middleware(TraceIdMiddleware)
 
-from app.api import auth, chat, documents, cases, memory
+from app.api import auth, chat, documents, cases, memory, graphclaw
 
 # API 版本化前缀：未来不兼容变更可并存 /api/v2，旧客户端不受影响
 API_V1_PREFIX = "/api/v1"
@@ -127,6 +133,9 @@ app.include_router(chat.router, prefix=f"{API_V1_PREFIX}/chat", tags=["聊天"])
 app.include_router(documents.router, prefix=f"{API_V1_PREFIX}/documents", tags=["文书"])
 app.include_router(cases.router, prefix=f"{API_V1_PREFIX}/cases", tags=["案例"])
 app.include_router(memory.router, prefix=f"{API_V1_PREFIX}/memory", tags=["长期记忆"])
+app.include_router(
+    graphclaw.router, prefix=f"{API_V1_PREFIX}/graphclaw", tags=["GraphClaw"]
+)
 
 
 @app.get("/health")

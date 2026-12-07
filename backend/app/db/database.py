@@ -18,6 +18,7 @@ MODEL_MODULES = [
     "app.models.document",
     "app.models.law",
     "app.models.eval_dataset",
+    "app.models.graphclaw",
 ]
 
 

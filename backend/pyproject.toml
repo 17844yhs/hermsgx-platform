@@ -8,6 +8,7 @@ dependencies = [
     "bcrypt>=5.0.0",
     "captcha>=0.7.1",
     "fastapi[standard]>=0.136",
+    "hermes-agent",
     "jieba>=0.42.1",
     "langchain>=1.3",
     "langchain-chroma>=1.1",
@@ -28,6 +29,19 @@ dependencies = [
     "tortoise-orm[asyncpg]>=0.24",
     "tzdata==2026.2",
 ]
+
+[tool.uv]
+# Hermes 精确 pin tzdata==2025.3（仅 Win），与本项目 2026.2 冲突；
+# tzdata 是纯数据包，统一用较新的 2026.2，不影响 Hermes 运行。
+override-dependencies = [
+    "tzdata==2026.2",
+    # browser-harness 0.1.13 锁 pillow==12.3.0，而 Hermes 锁 13.0.0；
+    # 本项目跟随 Hermes 的 13.0.0（安全修复版本），browser-harness 仅用到未变更的 Image API。
+    "Pillow==13.0.0",
+]
+
+[tool.uv.sources]
+hermes-agent = { path = "vendor/hermes-agent", editable = true }
 
 [tool.pytest.ini_options]
 # 只收集分层测试目录，避免把 test/ 下的手跑 E2E 脚本当用例收集

@@ -10,3 +10,8 @@ models/
 .env
 test/
 logs/
+# Hermes submodule 的 git 元数据与开发资料不打进构建上下文
+**/.git
+vendor/hermes-agent/tests/
+vendor/hermes-agent/tests-js/
+vendor/hermes-agent/website/

@@ -34,6 +34,9 @@ class ErrorCode(str, Enum):
     # ── 检索（RAG）──
     RAG_RETRIEVAL_FAILED = "RAG_001"
 
+    # ── GraphClaw 能力目录（GRAPHCLAW）──
+    GRAPHCLAW_NOT_FOUND = "GRAPHCLAW_001"
+
 
 # 错误码 → (HTTP 状态码, 默认 detail 文案)
 _CODE_META: dict[ErrorCode, tuple[int, str]] = {
@@ -51,4 +54,5 @@ _CODE_META: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.CHAT_NOT_PENDING: (409, "当前会话没有待恢复的任务"),
     ErrorCode.CASE_NOT_FOUND: (404, "没有找到这个案例"),
     ErrorCode.RAG_RETRIEVAL_FAILED: (500, "检索服务暂时不可用"),
+    ErrorCode.GRAPHCLAW_NOT_FOUND: (404, "技能或任务不存在"),
 }

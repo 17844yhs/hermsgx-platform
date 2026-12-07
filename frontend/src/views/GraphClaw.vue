@@ -1,78 +1,79 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { useAuthStore } from '../stores/auth'
+import {
+  listSkills, updateSkill,
+  listTasks, createTask, updateTask, deleteTask,
+} from '../api/graphclaw'
 
 // ═══════════════════════════════════════════════════════════════
 // GraphClaw — 通用编排 Agent，工作台内嵌双视图（侧栏 ?tab= 驱动）：
 //   ?tab=tasks  → 定时任务（默认，直接访问 /graphclaw 也是它）
 //   ?tab=skills → 技能连接器（内含 Skills / MCP / 插件 三个 tab）
-// 数据为前端 mock，后端接入点已标注（TODO-BE），接口就位后替换即可。
+// 阶段 1：数据已接真库（GET/POST/PATCH/DELETE /api/v1/graphclaw/*）
 // ═══════════════════════════════════════════════════════════════
 
 const route = useRoute()
-const auth = useAuthStore()
 
 const view = computed(() => (route.query.tab === 'skills' ? 'skills' : 'tasks'))
 
-// ── 定时任务（TODO-BE: GET/POST/PATCH/DELETE /api/v1/graphclaw/tasks）──
+// 加载态 / 错误提示（接口失败不静默，给出可重试入口）
+const loading = ref(false)
+const error = ref('')
+
+// ── 定时任务（GET/POST/PATCH/DELETE /api/v1/graphclaw/tasks）──
 // CronTask: { id, name, schedule(展示文案，后端存 cron 表达式),
 //             instruction(到点执行的指令), enabled, next_run,
 //             last_result: 'success'|'failed'|'pending' }
-const tasks = ref([
-  { id: 't1', name: '每日法规快报', schedule: '每天 09:00', instruction: '检索最新发布的法律法规并生成 3 条要点摘要', enabled: true, next_run: '明天 09:00', last_result: 'success' },
-  { id: 't2', name: '周度案例追踪', schedule: '每周一 08:30', instruction: '跟踪劳动纠纷领域新增判例，汇总趋势', enabled: true, next_run: '下周一 08:30', last_result: 'pending' },
-  { id: 't3', name: '文书模板巡检', schedule: '每月 1 日', instruction: '校验文书模板链接与条款引用有效性', enabled: false, next_run: '—', last_result: 'failed' },
-])
+const tasks = ref([])
 
 const showTaskForm = ref(false)
 const taskForm = ref({ name: '', schedule: '每天 09:00', instruction: '' })
 const scheduleOptions = ['每天 09:00', '每周一 08:30', '每小时', '每月 1 日']
 
-function addTask() {
+async function addTask() {
   if (!taskForm.value.name || !taskForm.value.instruction) return
-  // TODO-BE: POST 后由后端返回 id 与 next_run；前端 mock 直接推入
-  tasks.value.unshift({
-    id: `t${Date.now()}`,
-    name: taskForm.value.name,
-    schedule: taskForm.value.schedule,
-    instruction: taskForm.value.instruction,
-    enabled: true,
-    next_run: '已排期',
-    last_result: 'pending',
-  })
-  taskForm.value = { name: '', schedule: scheduleOptions[0], instruction: '' }
-  showTaskForm.value = false
+  try {
+    const created = await createTask({
+      name: taskForm.value.name,
+      schedule: taskForm.value.schedule,
+      instruction: taskForm.value.instruction,
+      enabled: true,
+    })
+    tasks.value.unshift(created)
+    taskForm.value = { name: '', schedule: scheduleOptions[0], instruction: '' }
+    showTaskForm.value = false
+  } catch (e) {
+    error.value = e.app_message || '创建任务失败，请重试'
+  }
 }
 
-function toggleTask(t) {
-  t.enabled = !t.enabled
-  if (!t.enabled) t.next_run = '—'
-  else t.next_run = '已排期'
-  // TODO-BE: PATCH /tasks/{id}/toggle
+async function toggleTask(t) {
+  const next = !t.enabled
+  try {
+    const updated = await updateTask(t.id, { enabled: next })
+    Object.assign(t, updated)
+  } catch (e) {
+    error.value = e.app_message || '切换任务状态失败，请重试'
+  }
 }
 
-function removeTask(t) {
-  tasks.value = tasks.value.filter(x => x.id !== t.id)
-  // TODO-BE: DELETE /tasks/{id}
+async function removeTask(t) {
+  try {
+    await deleteTask(t.id)
+    tasks.value = tasks.value.filter(x => x.id !== t.id)
+  } catch (e) {
+    error.value = e.app_message || '删除任务失败，请重试'
+  }
 }
 
 const resultLabel = { success: '上次成功', failed: '上次失败', pending: '待执行' }
 
 const tasksOn = computed(() => tasks.value.filter(t => t.enabled).length)
 
-// ── 技能连接器（TODO-BE: GET/PATCH /api/v1/graphclaw/skills）──
+// ── 技能连接器（GET/POST/PATCH/DELETE /api/v1/graphclaw/skills）──
 // Connector: { id, name, type: 'MCP'|'Skill'|'Tool'|'Plugin', scope: 'local'|'remote'(MCP/Tool), desc, enabled }
-const connectors = ref([
-  { id: 's1', name: '文档生成 Skill', type: 'Skill', desc: '按模板产出结构化 Word/PDF 文书', enabled: false },
-  { id: 'm1', name: '法律检索 MCP', type: 'MCP', scope: 'local', desc: '连接 LegalMind 知识库：4310 条法条 + 44 篇案例全文', enabled: true },
-  { id: 'm4', name: '本地文件 MCP', type: 'MCP', scope: 'local', desc: '读写本地工作区文件，供 RAG 检索与文书生成取材', enabled: false },
-  { id: 'm2', name: '邮件通知 MCP', type: 'MCP', scope: 'remote', desc: '任务完成后向指定邮箱推送结果摘要', enabled: false },
-  { id: 'm3', name: '网页搜索', type: 'Tool', scope: 'remote', desc: '实时联网检索，获取最新资讯与政策动态', enabled: true },
-  { id: 'p1', name: '代码解释器', type: 'Plugin', desc: '沙箱执行 Python，用于数据统计与文件处理', enabled: false },
-  { id: 'p2', name: '图表生成', type: 'Plugin', desc: '将数据渲染为可视化图表（折线/柱状/饼图）', enabled: false },
-  { id: 'p3', name: 'OCR 识别', type: 'Plugin', desc: '扫描件与图片中的文字提取，支持表格还原', enabled: false },
-])
+const connectors = ref([])
 
 // 技能连接器内部三 tab：Skills / MCP / 插件
 const skillTab = ref('skills')
@@ -113,10 +114,30 @@ const tabMeta = computed(() =>
   }))
 )
 
-function toggleConnector(c) {
-  c.enabled = !c.enabled
-  // TODO-BE: PATCH /skills/{id}/toggle
+async function toggleConnector(c) {
+  try {
+    const updated = await updateSkill(c.id, { enabled: !c.enabled })
+    Object.assign(c, updated)
+  } catch (e) {
+    error.value = e.app_message || '切换连接器状态失败，请重试'
+  }
 }
+
+async function loadAll() {
+  loading.value = true
+  error.value = ''
+  try {
+    const [skillList, taskList] = await Promise.all([listSkills(), listTasks()])
+    connectors.value = skillList
+    tasks.value = taskList
+  } catch (e) {
+    error.value = e.app_message || '加载 GraphClaw 数据失败，请重试'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadAll)
 </script>
 
 <template>
@@ -146,6 +167,11 @@ function toggleConnector(c) {
       </section>
 
       <section class="max-w-4xl mx-auto px-4 pb-14">
+        <p v-if="loading" class="text-sm mb-3" :style="{ color: 'var(--text-muted)' }">加载中…</p>
+        <p v-else-if="error" class="text-sm mb-3" :style="{ color: '#dc2626' }">
+          {{ error }}
+          <button @click="loadAll" class="ml-2 underline cursor-pointer bg-transparent border-0 text-sm" :style="{ color: 'var(--nav-active)' }">重试</button>
+        </p>
         <div class="rounded-2xl border" :style="{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }">
           <div class="flex items-center justify-between px-5 py-4 border-b" :style="{ borderColor: 'var(--border)' }">
             <div>
@@ -289,8 +315,13 @@ function toggleConnector(c) {
       </section>
 
       <section class="max-w-4xl mx-auto px-4 pb-14">
+        <p v-if="loading" class="text-sm mb-3" :style="{ color: 'var(--text-muted)' }">加载中…</p>
+        <p v-else-if="error" class="text-sm mb-3" :style="{ color: '#dc2626' }">
+          {{ error }}
+          <button @click="loadAll" class="ml-2 underline cursor-pointer bg-transparent border-0 text-sm" :style="{ color: 'var(--nav-active)' }">重试</button>
+        </p>
         <!-- 搜索无结果 -->
-        <p v-if="!shownConnectors.length" class="py-10 text-center text-sm m-0" :style="{ color: 'var(--text-muted)' }">
+        <p v-if="!loading && !error && !shownConnectors.length" class="py-10 text-center text-sm m-0" :style="{ color: 'var(--text-muted)' }">
           没有匹配「{{ search }}」的连接器
         </p>
 
@@ -345,7 +376,7 @@ function toggleConnector(c) {
 
         <div class="rounded-xl px-5 py-4 mt-7" :style="{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border)' }">
           <p class="text-xs m-0" :style="{ color: 'var(--text-muted)' }">
-            装上即用 · 主页对话与定时任务均可挂载 · TODO-BE: GET/PATCH /api/v1/graphclaw/skills
+            装上即用 · 主页对话与定时任务均可挂载 · 已接入 /api/v1/graphclaw/skills（阶段 1）
           </p>
         </div>
       </section>

@@ -70,6 +70,10 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          # backend/pyproject.toml 把 vendor/hermes-agent 声明为 path dependency，
+          # 不拉 submodule 会导致 uv sync 解析失败
+          submodules: recursive
 
       # setup-uv 一步到位：装 uv + 装 Python 3.14 + 按 uv.lock 哈希缓存
       # （替代 setup-python + pip install uv 两步，依赖安装走缓存显著提速）

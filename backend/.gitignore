@@ -12,7 +12,8 @@ wheels/
 # Vector store local data
 data/chroma/
 # Local embedding models (large files, entire directory)
-models/
+# 注意必须是根级 /models/：裸写 models/ 会连带忽略 app/models/（迁移文件 0005 因此漏提交过）
+/models/
 # Local python version
 .python-version
 # Logs
