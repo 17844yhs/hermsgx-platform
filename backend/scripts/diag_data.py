@@ -8,7 +8,7 @@ from collections import Counter
 
 
 def chroma_stats():
-    from app.rag.vector_store import get_vector_store
+    from employees.legal.rag.vector_store import get_vector_store
     vs = get_vector_store()
     col = vs._collection
     total = col.count()
@@ -63,10 +63,10 @@ async def pg_stats():
     from tortoise import Tortoise
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.case", "app.models.law"]},
+        modules={"models": ["employees.legal.models.case", "employees.legal.models.law"]},
     )
-    from app.models.case import Case
-    from app.models.law import Law
+    from employees.legal.models.case import Case
+    from employees.legal.models.law import Law
     cases = await Case.all()
     laws = await Law.all()
     print(f"\n=== PG: 案例 {len(cases)} 条, 法条 {len(laws)} 条 ===")

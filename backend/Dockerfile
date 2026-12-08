@@ -17,7 +17,9 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH"
 COPY app ./app
+COPY shared ./shared
 COPY employees ./employees
+COPY core ./core
 # Hermes 的 skills / config / 项目根探测依赖源码树，运行阶段保留 vendor
 COPY vendor ./vendor
 ENV PYTHONPATH="/app/vendor/hermes-agent:/app"

@@ -3,14 +3,14 @@ from pydantic import BaseModel
 from datetime import timedelta
 from tortoise.exceptions import IntegrityError
 
-from app.models.user import User
-from app.utils.security import verify_password, get_password_hash, create_access_token
-from app.utils.captcha import (
+from shared.models.user import User
+from shared.utils.security import verify_password, get_password_hash, create_access_token
+from shared.utils.captcha import (
     generate_captcha, save_captcha, verify_captcha,
     captcha_issue_allowed, captcha_locked, record_captcha_fail, clear_captcha_fail,
 )
-from app.config import settings
-from app.exceptions import AppException, AuthError, ErrorCode
+from shared.config import settings
+from shared.exceptions import AppException, AuthError, ErrorCode
 
 router = APIRouter()
 

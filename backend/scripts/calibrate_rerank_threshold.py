@@ -42,11 +42,11 @@ async def main():
     rng = random.Random(42)  # 固定种子：可复现
 
     from tortoise import Tortoise
-    from app.config import settings
-    from app.db.database import TORTOISE_ORM
-    from app.models.eval_dataset import EvalSample
-    from app.models.law import Law
-    from app.rag.reranker import Reranker
+    from shared.config import settings
+    from shared.db.database import TORTOISE_ORM
+    from employees.legal.models.eval_dataset import EvalSample
+    from employees.legal.models.law import Law
+    from employees.legal.rag.reranker import Reranker
 
     await Tortoise.init(config=TORTOISE_ORM)
     try:

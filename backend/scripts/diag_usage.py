@@ -13,9 +13,9 @@ async def main():
     from tortoise import Tortoise
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.user", "app.models.chat"]},
+        modules={"models": ["shared.models.user", "employees.legal.models.chat"]},
     )
-    from app.models.chat import ChatMessageRecord, ChatSession
+    from employees.legal.models.chat import ChatMessageRecord, ChatSession
 
     lines = []
     sessions = await ChatSession.all().order_by("-id").limit(2)

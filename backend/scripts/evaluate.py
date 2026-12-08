@@ -73,14 +73,14 @@ async def retrieve_contexts(query: str, top_k: int = 5) -> List[Dict]:
     """使用 RetrievalAgent 检索相关文档（HybridRetriever + Reranker）"""
     global _retrieval_agent
     if _retrieval_agent is None:
-        from app.agents.retrieval_agent import RetrievalAgent
+        from employees.legal.agents.retrieval_agent import RetrievalAgent
         _retrieval_agent = RetrievalAgent()
     results = await _retrieval_agent.retrieve(query=query, top_k=top_k)
     return results
 
 async def generate_answer(question: str, contexts: List[Dict]) -> str:
     """根据检索到的上下文生成答案"""
-    from app.llm.model_client import get_llm
+    from shared.llm.model_client import get_llm
     llm = get_llm()
 
     context_text = "\n\n".join(
@@ -96,7 +96,7 @@ async def judge_scores(
     question: str, ground_truth: str, contexts: List[Dict], generated_answer: str
 ) -> Dict[str, Any]:
     """LLM Judge 四维度打分"""
-    from app.llm.model_client import get_llm
+    from shared.llm.model_client import get_llm
     llm = get_llm()
 
     context_text = "\n\n".join(
@@ -133,7 +133,7 @@ async def judge_scores(
 async def run_evaluation(run_name: str, limit: int = 0):
     """执行完整评估流程"""
     from tortoise import Tortoise
-    from app.models.eval_dataset import EvalSample, EvalRun, EvalResult
+    from employees.legal.models.eval_dataset import EvalSample, EvalRun, EvalResult
 
     # 连接数据库
     db_url = "postgres://legal_user:legal_pass@localhost:5432/legal_db"
@@ -141,7 +141,7 @@ async def run_evaluation(run_name: str, limit: int = 0):
         db_url=db_url,
         modules={
             "models": [
-                "app.models.case", "app.models.law", "app.models.eval_dataset",
+                "employees.legal.models.case", "employees.legal.models.law", "employees.legal.models.eval_dataset",
             ]
         },
         _enable_global_fallback=True,
@@ -253,8 +253,8 @@ async def run_evaluation(run_name: str, limit: int = 0):
 async def _collect_ragas_data(run_name: str, limit: int = 0):
     """RAGAS 阶段一（异步）：检索 + 生成答案，收集评估数据"""
     from tortoise import Tortoise
-    from app.models.eval_dataset import EvalSample
-    from app.llm.model_client import get_llm
+    from employees.legal.models.eval_dataset import EvalSample
+    from shared.llm.model_client import get_llm
 
     # 连接数据库
     db_url = "postgres://legal_user:legal_pass@localhost:5432/legal_db"
@@ -262,7 +262,7 @@ async def _collect_ragas_data(run_name: str, limit: int = 0):
         db_url=db_url,
         modules={
             "models": [
-                "app.models.case", "app.models.law", "app.models.eval_dataset",
+                "employees.legal.models.case", "employees.legal.models.law", "employees.legal.models.eval_dataset",
             ]
         },
         _enable_global_fallback=True,
@@ -332,7 +332,7 @@ def run_ragas_evaluation(run_name: str, limit: int = 0):
       让 ragas 独占事件循环。旧版把 ragas 丢进 executor 线程，其内部
       nest_asyncio 与外层事件循环互锁，进程会永久挂起（CPU 烧完后闲置）。
     """
-    from app.llm.model_client import get_llm
+    from shared.llm.model_client import get_llm
 
     data = asyncio.run(_collect_ragas_data(run_name, limit))
 
@@ -378,8 +378,8 @@ def run_ragas_evaluation(run_name: str, limit: int = 0):
     #    → ragas 每样本抛 ValueError → NaN；② DeepSeek 不支持 n>1 参数
     #    → faithfulness/context_precision 请求 n=3 时 400 BadRequestError → NaN
     # 解决：直接构造 _RagasCompatibleDeepSeek 实例（解包 fallback + n>1 兼容）
-    from app.llm.model_client import _ThrottledDeepSeek
-    from app.config import settings
+    from shared.llm.model_client import _ThrottledDeepSeek
+    from shared.config import settings
     from langchain_core.outputs import ChatResult
     from ragas.llms import LangchainLLMWrapper
 
@@ -425,7 +425,7 @@ def run_ragas_evaluation(run_name: str, limit: int = 0):
     ragas_llm = LangchainLLMWrapper(raw_llm)
     # 包装 Embeddings（用项目的 bge-small-zh，避免依赖 OpenAI）
     try:
-        from app.rag.embeddings import get_embeddings
+        from employees.legal.rag.embeddings import get_embeddings
         from ragas.embeddings import LangchainEmbeddingsWrapper
         ragas_emb = LangchainEmbeddingsWrapper(get_embeddings())
     except Exception:

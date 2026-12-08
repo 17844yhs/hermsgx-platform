@@ -88,7 +88,7 @@ jobs:
 
       # 质量闸门 1：静态检查（E4/E7/E9/F + bugbear，配置见 pyproject [tool.ruff.lint]）
       - name: Lint (ruff)
-        run: uv run ruff check app tests
+        run: uv run ruff check app shared employees core tests
 
       # 质量闸门 2：全量测试
       - name: Run tests

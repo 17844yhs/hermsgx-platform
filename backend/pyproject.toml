@@ -49,12 +49,16 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 # 把 rootdir（backend/）加入 sys.path，保证 `import app.*` 在任意平台/CI 生效
 pythonpath = ["."]
-# 覆盖率：只统计业务代码 app/，列出未覆盖行（本地与 CI 一致）
-addopts = "--cov=app --cov-report=term-missing"
+# 覆盖率：统计业务代码 app/ + shared/ + employees/ + core/，列出未覆盖行（本地与 CI 一致）
+addopts = "--cov=app --cov=shared --cov=employees --cov=core --cov-report=term-missing"
+
+[tool.coverage.run]
+# 迁移脚本是声明式 SQL 清单（由 tortoise CLI 执行），不参与单测覆盖统计
+omit = ["shared/models/migrations/*"]
 
 [tool.ruff]
 target-version = "py314"
-include = ["app/**/*.py", "tests/**/*.py"]
+include = ["app/**/*.py", "shared/**/*.py", "employees/**/*.py", "core/**/*.py", "tests/**/*.py"]
 
 [tool.ruff.lint]
 # CI 第一道闸门（ci.yml 在 pytest 之前执行）：pycodestyle 关键子集 + pyflakes + bugbear
@@ -71,7 +75,7 @@ extend-immutable-calls = ["fastapi.Depends"]
 #   main.py: Windows 事件循环策略补丁必须先于框架导入执行；
 #   usage_tracker.py: 环境变量注入必须先于 LangChain 导入
 "app/main.py" = ["E402"]
-"app/llm/usage_tracker.py" = ["E402"]
+"shared/llm/usage_tracker.py" = ["E402"]
 
 [dependency-groups]
 dev = [

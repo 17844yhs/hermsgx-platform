@@ -10,7 +10,7 @@ chitchat 高置信 → 跳过信息收集/检索/质量门，规则模板直接�
 import pytest
 from langchain_core.messages import AIMessage, RemoveMessage
 
-from app.agents.workflow import LegalMindWorkflow
+from employees.legal.agents.workflow import LegalMindWorkflow
 
 
 @pytest.fixture()
@@ -57,7 +57,7 @@ async def test_chitchat_node_without_msg_id_writes_no_history(wf):
 
 async def test_graph_compiles_with_chitchat_branch(monkeypatch):
     # 单测环境无 Postgres：checkpointer/store 均 None，只影响持久化，不影响布线校验
-    from app.agents import workflow as wf_module
+    from employees.legal.agents import workflow as wf_module
     monkeypatch.setattr(wf_module, "get_checkpointer", lambda: None)
     monkeypatch.setattr(wf_module, "get_store", lambda: None)
     graph = wf_module.LegalMindWorkflow().get_graph()

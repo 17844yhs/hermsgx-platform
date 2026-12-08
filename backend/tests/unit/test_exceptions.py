@@ -9,9 +9,9 @@ import json
 
 from starlette.requests import Request
 
-from app.exceptions.base import AppException, AuthError, ChatError
-from app.exceptions.codes import ErrorCode, _CODE_META
-from app.exceptions.handlers import _problem, sse_error_event
+from shared.exceptions.base import AppException, AuthError, ChatError
+from shared.exceptions.codes import ErrorCode, _CODE_META
+from shared.exceptions.handlers import _problem, sse_error_event
 
 
 # ── 注册表完整性 ──

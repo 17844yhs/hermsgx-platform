@@ -11,10 +11,10 @@ import asyncio
 
 import pytest
 
-from app.config import settings
-from app.llm import model_client as mc
-from app.llm import rate_limit as rl
-from app.llm.model_client import (
+from shared.config import settings
+from shared.llm import model_client as mc
+from shared.llm import rate_limit as rl
+from shared.llm.model_client import (
     _BackpressureMixin,
     _get_semaphore,
     get_llm,

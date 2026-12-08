@@ -12,11 +12,11 @@ from scripts.enrich_legal_data import fetch_repo_file, split_articles, resolve_f
 
 async def main():
     from tortoise import Tortoise
-    from app.models.law import Law
+    from employees.legal.models.law import Law
 
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.law"]},
+        modules={"models": ["employees.legal.models.law"]},
     )
     if await Law.filter(title__startswith="中华人民共和国特种设备安全法").exists():
         print("特种设备安全法已存在，跳过")

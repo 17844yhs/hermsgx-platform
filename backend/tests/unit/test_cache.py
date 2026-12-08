@@ -12,9 +12,9 @@ import time
 
 import pytest
 
-from app.cache import redis_cache
-from app.cache.redis_cache import cache_get, cache_set, close_cache, make_key, ping_cache
-from app.config import settings
+from shared.cache import redis_cache
+from shared.cache.redis_cache import cache_get, cache_set, close_cache, make_key, ping_cache
+from shared.config import settings
 
 
 class StubRedis:
@@ -153,13 +153,13 @@ class _CountingLLM:
 
     async def ainvoke(self, prompt):
         self.calls += 1
-        from app.agents.intent_agent import IntentResult
+        from employees.legal.agents.intent_agent import IntentResult
         return IntentResult(intent="qa", confidence=0.95, reasoning="伪 LLM")
 
 
 def _make_intent_agent(llm):
     """绕过 __init__（避免真实 get_llm 构造），注入伪 LLM"""
-    from app.agents.intent_agent import IntentAgent
+    from employees.legal.agents.intent_agent import IntentAgent
     agent = IntentAgent.__new__(IntentAgent)
     agent.structured_llm = llm
     return agent
@@ -188,7 +188,7 @@ async def test_intent_cache_different_query_calls_llm():
 
 async def test_intent_llm_failure_not_cached():
     """失败降级的默认意图绝不入缓存——一次抖动不能把错误分类固化 24h"""
-    from app.agents.intent_agent import IntentAgent
+    from employees.legal.agents.intent_agent import IntentAgent
 
     class _BoomLLM(_CountingLLM):
         async def ainvoke(self, prompt):
@@ -219,7 +219,7 @@ class _CountingRetriever:
 
 
 def _make_retrieval_agent(retriever):
-    from app.agents.retrieval_agent import RetrievalAgent
+    from employees.legal.agents.retrieval_agent import RetrievalAgent
     agent = RetrievalAgent.__new__(RetrievalAgent)
     agent.retriever = retriever
     agent.reranker = None   # 走 candidates[:top_k] 分支

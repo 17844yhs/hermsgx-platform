@@ -9,7 +9,7 @@ os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 
 
 async def main():
-    from app.agents.retrieval_agent import get_retrieval_agent
+    from employees.legal.agents.retrieval_agent import get_retrieval_agent
     agent = get_retrieval_agent()
     for q in ["拖欠工资", "公司拖欠工资应该怎么办", "离婚财产分割", "民间借贷"]:
         docs = await agent.retrieve(query=q, top_k=5, doc_type="case")

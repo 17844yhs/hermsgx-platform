@@ -6,7 +6,7 @@ build_messages 是纯组装方法（不触 LLM/DB），用 __new__ 绕过 __init
 """
 from langchain_core.messages import HumanMessage
 
-from app.agents.qa_agent import QAAgent
+from employees.legal.agents.qa_agent import QAAgent
 
 
 def _bare_agent() -> QAAgent:

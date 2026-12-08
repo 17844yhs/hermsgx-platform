@@ -19,7 +19,7 @@ import pytest
 
 # Windows 下 asyncpg/psycopg 要求 Selector 事件循环（conftest 顶层已设，这里兜底）
 
-from app.config import settings
+from shared.config import settings
 
 
 @pytest.fixture
@@ -46,7 +46,7 @@ def _fresh_captcha_client():
     """每测重置验证码模块的懒加载客户端：模块级缓存的 aioredis 连接绑定创建时
     的 event loop，pytest-asyncio 每测新建 loop，不复位会报 Event loop is closed
     （生产单 loop 常驻无此问题，纯测试环境适配）"""
-    from app.utils import captcha as captcha_mod
+    from shared.utils import captcha as captcha_mod
     captcha_mod._state["client"] = None
     yield
     captcha_mod._state["client"] = None
@@ -106,7 +106,7 @@ async def client(pg_available, monkeypatch):
 
     # 2. lifespan 换库：只 patch 配置 dict 的连接项（init_db 读它），
     #    向量库/检查点不需要（HTTP 契约测试不涉及 RAG 与 checkpoint）
-    import app.db.database as db_mod
+    import shared.db.database as db_mod
     monkeypatch.setitem(db_mod.TORTOISE_ORM["connections"], "default",
                         f"postgres://{u.username}:{u.password}@{u.hostname}:{u.port or 5432}/{test_db}")
 

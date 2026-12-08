@@ -149,12 +149,12 @@ async def supplement_laws():
     db_url = "postgres://legal_user:legal_pass@localhost:5432/legal_db"
     await Tortoise.init(
         db_url=db_url,
-        modules={"models": ["app.models.case", "app.models.law"]},
+        modules={"models": ["employees.legal.models.case", "employees.legal.models.law"]},
         _enable_global_fallback=True,
         use_tz=False,
     )
 
-    from app.models.law import Law
+    from employees.legal.models.law import Law
 
     updated_count = 0
 

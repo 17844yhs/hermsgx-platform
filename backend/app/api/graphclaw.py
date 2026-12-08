@@ -11,9 +11,9 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from tortoise.exceptions import ValidationError
 
-from app.dependencies import get_current_user
-from app.exceptions import ErrorCode, GraphClawError
-from app.models.graphclaw import GraphClawSkill, GraphClawTask
+from shared.dependencies import get_current_user
+from shared.exceptions import ErrorCode, GraphClawError
+from shared.models.graphclaw import GraphClawSkill, GraphClawTask
 
 logger = logging.getLogger("app.error")
 

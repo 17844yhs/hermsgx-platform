@@ -14,6 +14,8 @@ data/chroma/
 # Local embedding models (large files, entire directory)
 # 注意必须是根级 /models/：裸写 models/ 会连带忽略 app/models/（迁移文件 0005 因此漏提交过）
 /models/
+# 防御：employees/legal 代码若解析漂移会把权重下载到 employees/models（阶段 2 踩过），一并忽略
+/employees/models/
 # Local python version
 .python-version
 # Logs

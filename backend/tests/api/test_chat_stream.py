@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 from langchain_core.messages import AIMessageChunk
 
-import app.api.chat as chat_mod
-from app.llm.usage_tracker import usage_var
-from app.models.chat import ChatMessageRecord
+import employees.legal.api.chat as chat_mod
+from shared.llm.usage_tracker import usage_var
+from employees.legal.models.chat import ChatMessageRecord
 from tests.api.conftest import parse_sse
 
 
@@ -128,7 +128,7 @@ async def test_stream_persists_messages_with_usage(client, auth_headers, monkeyp
 
 async def test_stream_appexception_becomes_sse_error_event(client, auth_headers, monkeypatch):
     """业务异常不走 HTTP 状态码，而是在流内以 error 事件传递（SSE 200 语义）"""
-    from app.exceptions import AppException, ErrorCode
+    from shared.exceptions import AppException, ErrorCode
 
     class BoomWorkflow(FakeWorkflow):
         async def astream(self, query, thread_id, **kw):

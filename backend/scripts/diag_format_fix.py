@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from app.agents.qa_agent import QAAgent
+from employees.legal.agents.qa_agent import QAAgent
 
 fake = [
     {

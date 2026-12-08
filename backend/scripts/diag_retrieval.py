@@ -6,7 +6,7 @@ import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 
-from app.agents.retrieval_agent import get_retrieval_agent
+from employees.legal.agents.retrieval_agent import get_retrieval_agent
 
 
 QUERIES = [

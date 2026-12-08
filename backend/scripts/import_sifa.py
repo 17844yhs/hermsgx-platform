@@ -35,11 +35,11 @@ SIFA_SOURCES = [
 
 async def main():
     from tortoise import Tortoise
-    from app.models.law import Law
+    from employees.legal.models.law import Law
 
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.law"]},
+        modules={"models": ["employees.legal.models.law"]},
     )
     # 找最大 law_id 序号续接
     last = await Law.filter(id__startswith="law_").order_by("-id").first()

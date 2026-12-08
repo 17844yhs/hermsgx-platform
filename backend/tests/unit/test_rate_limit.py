@@ -8,9 +8,9 @@ import time
 
 import pytest
 
-from app.config import settings
-from app.llm import model_client as mc
-from app.llm import rate_limit as rl
+from shared.config import settings
+from shared.llm import model_client as mc
+from shared.llm import rate_limit as rl
 
 
 @pytest.fixture(autouse=True)
@@ -106,7 +106,7 @@ def test_refill_capped_at_capacity():
 def test_bucket_singleton_shared():
     """进程级单例：两次获取同一实例（主备 LLM 共享的前提）"""
     monkey_rpm = 300
-    import app.config as cfg
+    import shared.config as cfg
     original = cfg.settings.LLM_RATE_LIMIT_RPM
     cfg.settings.LLM_RATE_LIMIT_RPM = monkey_rpm
     try:

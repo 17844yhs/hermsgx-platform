@@ -8,7 +8,7 @@
 
 from langchain_core.messages import HumanMessage
 
-from app.agents import human_loop
+from employees.legal.agents import human_loop
 
 
 class _StructuredEmptyQuestion:

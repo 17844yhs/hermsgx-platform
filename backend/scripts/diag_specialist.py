@@ -6,10 +6,10 @@ import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 
-from app.llm.model_client import get_llm
-from app.llm.prompts import SPECIALIST_QUERY_REWRITE_PROMPT, DOMAIN_SEARCH_HINTS
-from app.agents.retrieval_agent import get_retrieval_agent
-from app.agents.supervisor import DOMAIN_TO_CASE_TYPES
+from shared.llm.model_client import get_llm
+from employees.legal.llm.prompts import SPECIALIST_QUERY_REWRITE_PROMPT, DOMAIN_SEARCH_HINTS
+from employees.legal.agents.retrieval_agent import get_retrieval_agent
+from employees.legal.agents.supervisor import DOMAIN_TO_CASE_TYPES
 
 CASES = [
     ("劳动争议", "公司拖欠工资不发，我该怎么维权？"),

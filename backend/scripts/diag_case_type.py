@@ -8,7 +8,7 @@ from collections import Counter
 
 
 def main():
-    from app.rag.vector_store import get_vector_store
+    from employees.legal.rag.vector_store import get_vector_store
     vs = get_vector_store()
     col = vs._collection
     data = col.get(include=["metadatas"])

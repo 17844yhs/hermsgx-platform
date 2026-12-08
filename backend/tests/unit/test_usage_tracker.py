@@ -9,7 +9,7 @@
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, LLMResult
 
-from app.llm.usage_tracker import (
+from shared.llm.usage_tracker import (
     RequestUsage,
     TokenUsageHandler,
     _estimate_cost,

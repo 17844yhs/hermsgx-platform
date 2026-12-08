@@ -16,10 +16,10 @@ async def build_index():
     # 连接 PostgreSQL
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.case", "app.models.law"]},
+        modules={"models": ["employees.legal.models.case", "employees.legal.models.law"]},
     )
-    from app.models.case import Case
-    from app.models.law import Law
+    from employees.legal.models.case import Case
+    from employees.legal.models.law import Law
 
     all_chunks = []
     skipped = []
@@ -96,7 +96,7 @@ async def build_index():
     print(f"  分块完成：{len(all_chunks)} 个 chunk")
 
     # ── 3. 清空旧索引并写入向量库 ──
-    from app.rag.vector_store import get_vector_store
+    from employees.legal.rag.vector_store import get_vector_store
     vector_store = get_vector_store()
 
     try:
@@ -109,7 +109,7 @@ async def build_index():
         print(f"  清空旧向量索引失败（可能是空库）：{e}")
 
     # 删除旧 BM25 持久化索引（向量库重建后 BM25 需同步重建）
-    from app.config import settings
+    from shared.config import settings
     if os.path.exists(settings.BM25_INDEX_PATH):
         os.remove(settings.BM25_INDEX_PATH)
         print(f"  已删除旧 BM25 持久化索引：{settings.BM25_INDEX_PATH}")
@@ -119,7 +119,7 @@ async def build_index():
     print(f"\n✅ 已导入 {len(all_chunks)} 个 chunk 到向量库")
 
     # 索引重建后检索缓存全部失效：否则 TTL 内查询命中按旧索引生成的旧结果
-    from app.cache.redis_cache import cache_clear_all
+    from shared.cache.redis_cache import cache_clear_all
     await cache_clear_all()
 
     await Tortoise.close_connections()

@@ -9,9 +9,9 @@ os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 
 
 async def main():
-    from app.rag.retriever import HybridRetriever
-    from app.rag.reranker import Reranker
-    from app.config import settings
+    from employees.legal.rag.retriever import HybridRetriever
+    from employees.legal.rag.reranker import Reranker
+    from shared.config import settings
 
     ret = HybridRetriever()
     rr = Reranker()

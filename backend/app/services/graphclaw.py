@@ -1,7 +1,7 @@
 """GraphClaw 默认能力目录 seed（首启幂等：表空才插，重启不重复）。"""
 import logging
 
-from app.models.graphclaw import GraphClawSkill, GraphClawTask
+from shared.models.graphclaw import GraphClawSkill, GraphClawTask
 
 logger = logging.getLogger("app.services.graphclaw")
 

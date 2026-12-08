@@ -5,7 +5,7 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
-from app.config import settings
+from shared.config import settings
 
 # uvicorn 只配置自己的 logger，root logger 需要这里兜底，
 # 否则 app.* 的业务日志（如全局异常处理器的堆栈日志）不会输出
@@ -39,11 +39,11 @@ if sys.platform == "win32":
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.db.database import init_db,close_db
-from app.rag.vector_store import init_vector_store
-from app.llm.checkpoint import init_checkpointer, close_checkpointer, init_store
-from app.cache.redis_cache import ping_cache, close_cache
-from app.exceptions.handlers import register_exception_handlers, TraceIdMiddleware
+from shared.db.database import init_db,close_db
+from employees.legal.rag.vector_store import init_vector_store
+from employees.legal.llm.checkpoint import init_checkpointer, close_checkpointer, init_store
+from shared.cache.redis_cache import ping_cache, close_cache
+from shared.exceptions.handlers import register_exception_handlers, TraceIdMiddleware
 
 logger = logging.getLogger("app.main")
 
@@ -58,7 +58,7 @@ async def _prewarm_retrieval():
     失败仅记日志不阻断启动——首个请求会走原懒加载路径兜底。
     """
     import time
-    from app.agents.retrieval_agent import get_retrieval_agent
+    from employees.legal.agents.retrieval_agent import get_retrieval_agent
 
     t0 = time.perf_counter()
     try:
@@ -124,7 +124,8 @@ register_exception_handlers(app)
 # traceId 中间件：每个请求生成/透传排查 ID，响应头与错误体都会携带
 app.add_middleware(TraceIdMiddleware)
 
-from app.api import auth, chat, documents, cases, memory, graphclaw
+from app.api import auth, graphclaw
+from employees.legal.api import cases, chat, documents, memory
 
 # API 版本化前缀：未来不兼容变更可并存 /api/v2，旧客户端不受影响
 API_V1_PREFIX = "/api/v1"

@@ -11,7 +11,7 @@
 """
 from langchain_core.messages import AIMessage, HumanMessage
 
-from app.llm.context_manager import estimate_chars, format_history_text, split_history
+from employees.legal.llm.context_manager import estimate_chars, format_history_text, split_history
 
 
 def _round(text: str) -> list:

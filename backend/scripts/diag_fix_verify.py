@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from app.rag.retriever import HybridRetriever
+from employees.legal.rag.retriever import HybridRetriever
 
 
 async def coverage_check():

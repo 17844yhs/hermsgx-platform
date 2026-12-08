@@ -14,11 +14,11 @@ async def main():
 
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.eval_dataset"]},
+        modules={"models": ["employees.legal.models.eval_dataset"]},
         _enable_global_fallback=True,
         use_tz=False,
     )
-    from app.models.eval_dataset import EvalSample
+    from employees.legal.models.eval_dataset import EvalSample
 
     samples = await EvalSample.all().limit(2)
     print(f"加载 {len(samples)} 条样本")
@@ -58,8 +58,8 @@ async def main():
     from ragas.llms import LangchainLLMWrapper
     from ragas.run_config import RunConfig
 
-    from app.llm.model_client import get_llm
-    from app.rag.embeddings import get_embeddings
+    from shared.llm.model_client import get_llm
+    from employees.legal.rag.embeddings import get_embeddings
     from ragas.embeddings import LangchainEmbeddingsWrapper
 
     dataset = Dataset.from_dict({

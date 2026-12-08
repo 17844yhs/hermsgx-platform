@@ -9,7 +9,7 @@ import base64
 
 import pytest
 
-from app.utils import captcha as cap
+from shared.utils import captcha as cap
 
 
 class FakeRedis:

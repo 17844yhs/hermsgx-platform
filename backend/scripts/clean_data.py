@@ -17,18 +17,18 @@ async def clean():
         db_url=db_url,
         modules={
             "models": [
-                "app.models.case",
-                "app.models.law",
-                "app.models.eval_dataset",
+                "employees.legal.models.case",
+                "employees.legal.models.law",
+                "employees.legal.models.eval_dataset",
             ]
         },
         _enable_global_fallback=True,
         use_tz=False,
     )
 
-    from app.models.law import Law
-    from app.models.case import Case
-    from app.models.eval_dataset import EvalSample, EvalRun, EvalResult
+    from employees.legal.models.law import Law
+    from employees.legal.models.case import Case
+    from employees.legal.models.eval_dataset import EvalSample, EvalRun, EvalResult
 
     # 按外键依赖顺序删除
     n = await EvalResult.all().delete()

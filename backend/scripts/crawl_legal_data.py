@@ -19,13 +19,13 @@ class LegalDataGenerator:
     def load_existing_cases(self) -> List[Dict]:
         cases = []
         try:
-            from app.models.case import Case
+            from employees.legal.models.case import Case
             import asyncio
             
             async def get_cases():
                 await Case.init(
                     db_url="sqlite://:memory:",
-                    modules={"models": ["app.models.case"]},
+                    modules={"models": ["employees.legal.models.case"]},
                 )
                 return []
             

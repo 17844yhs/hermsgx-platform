@@ -8,7 +8,7 @@ os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 
 
 async def main():
-    from app.agents.retrieval_agent import get_retrieval_agent
+    from employees.legal.agents.retrieval_agent import get_retrieval_agent
     agent = get_retrieval_agent()
     docs = await agent.retrieve(query="公司一直不和我签书面劳动合同，有什么法律后果？", top_k=5, doc_type="law")
     for d in docs:

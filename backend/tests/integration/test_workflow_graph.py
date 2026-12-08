@@ -24,7 +24,7 @@ from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
 
-import app.agents.workflow as wf
+import employees.legal.agents.workflow as wf
 from tests.conftest import FAKE_CASE, make_intent_result, make_verdict
 
 

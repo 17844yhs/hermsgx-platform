@@ -21,9 +21,9 @@ async def import_data(data_file: str = DEFAULT_DATA_FILE):
         db_url=db_url,
         modules={
             "models": [
-                "app.models.case",
-                "app.models.law",
-                "app.models.eval_dataset",
+                "employees.legal.models.case",
+                "employees.legal.models.law",
+                "employees.legal.models.eval_dataset",
             ]
         },
         _enable_global_fallback=True,
@@ -31,9 +31,9 @@ async def import_data(data_file: str = DEFAULT_DATA_FILE):
     )
     await Tortoise.generate_schemas(safe=True)
 
-    from app.models.law import Law
-    from app.models.case import Case
-    from app.models.eval_dataset import EvalSample
+    from employees.legal.models.law import Law
+    from employees.legal.models.case import Case
+    from employees.legal.models.eval_dataset import EvalSample
 
     # 读取 JSON
     print(f"  数据文件：{data_file}")

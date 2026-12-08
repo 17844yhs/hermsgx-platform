@@ -122,11 +122,11 @@ def split_articles(md_text: str) -> list[tuple[str, str]]:
 
 async def import_laws():
     from tortoise import Tortoise
-    from app.models.law import Law
+    from employees.legal.models.law import Law
 
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.law"]},
+        modules={"models": ["employees.legal.models.law"]},
     )
     existing = await Law.filter(id__startswith="law_1").count()
     if existing > 0:
@@ -214,11 +214,11 @@ def parse_case_md(md_text: str) -> dict:
 
 async def import_cases():
     from tortoise import Tortoise
-    from app.models.case import Case
+    from employees.legal.models.case import Case
 
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.case"]},
+        modules={"models": ["employees.legal.models.case"]},
     )
     total = 0
     for sub, case_type in CASE_DIRS.items():

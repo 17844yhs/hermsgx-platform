@@ -6,8 +6,8 @@
 """
 import pytest
 
-from app.rag import embeddings as emb_mod
-from app.rag.embeddings import _QueryCacheMixin
+from employees.legal.rag import embeddings as emb_mod
+from employees.legal.rag.embeddings import _QueryCacheMixin
 
 
 class _FakeBase:

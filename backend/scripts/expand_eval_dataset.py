@@ -64,13 +64,13 @@ CASE_SECTIONS = ("基本案情", "裁判结果")
 
 async def main():
     from tortoise import Tortoise
-    from app.models.law import Law
-    from app.models.case import Case
-    from app.models.eval_dataset import EvalSample
+    from employees.legal.models.law import Law
+    from employees.legal.models.case import Case
+    from employees.legal.models.eval_dataset import EvalSample
 
     await Tortoise.init(
         db_url="postgres://legal_user:legal_pass@localhost:5432/legal_db",
-        modules={"models": ["app.models.law", "app.models.case", "app.models.eval_dataset"]},
+        modules={"models": ["employees.legal.models.law", "employees.legal.models.case", "employees.legal.models.eval_dataset"]},
     )
 
     # id 续接
