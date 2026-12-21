@@ -37,6 +37,10 @@ class ErrorCode(str, Enum):
     # ── GraphClaw 能力目录（GRAPHCLAW）──
     GRAPHCLAW_NOT_FOUND = "GRAPHCLAW_001"
 
+    # ── 员工（EMPLOYEE）──
+    EMPLOYEE_NOT_FOUND = "EMPLOYEE_001"
+    EMPLOYEE_BUILTIN_READONLY = "EMPLOYEE_002"  # 内置员工随代码发布，不可删除
+
 
 # 错误码 → (HTTP 状态码, 默认 detail 文案)
 _CODE_META: dict[ErrorCode, tuple[int, str]] = {
@@ -55,4 +59,6 @@ _CODE_META: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.CASE_NOT_FOUND: (404, "没有找到这个案例"),
     ErrorCode.RAG_RETRIEVAL_FAILED: (500, "检索服务暂时不可用"),
     ErrorCode.GRAPHCLAW_NOT_FOUND: (404, "技能或任务不存在"),
+    ErrorCode.EMPLOYEE_NOT_FOUND: (404, "员工不存在"),
+    ErrorCode.EMPLOYEE_BUILTIN_READONLY: (400, "内置员工不可删除"),
 }

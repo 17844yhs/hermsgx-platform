@@ -1,22 +1,25 @@
 <script setup>
 import { useAuthStore } from '../stores/auth'
+import AppIcon from '../components/AppIcon.vue'
 
 const auth = useAuthStore()
 
-// 固定编排数字员工名册：每个员工 = 代码开发的 LangGraph 编排体
-// 整卡点击跳转专属工作台（不是开聊天框）
+// 员工名册：只收「定制化」员工——代码开发的固定流程编排体
+// 整卡点击进它自己的界面（法律员工 → 法律助手），不进工作台的数字员工列表
 const employees = [
   {
     id: 'legal',
     initial: '法',
     name: '法律员工',
+    custom: true,        // 定制化：名称后标「定制化」徽标
     role: 'AI Legal Associate',
     desc: '法律咨询 · 案例检索 · 文书生成 · HITL 追问式信息收集',
     stack: ['LangGraph 图编排', '6 节点 + 条件边', 'RAG 混合检索', '质量门控'],
     flow: ['意图识别', 'HITL 追问', '混合检索', '生成回答', '质量门控'],
     loop: true,          // 质量门控不达标回环生成
     online: true,
-    to: '/legal',
+    // 进法律助手界面（咨询对话 + 案例检索 + 文书生成），不是工作台里开新会话
+    to: { path: '/legal' },
   },
 ]
 </script>
@@ -36,11 +39,11 @@ const employees = [
       <div class="relative max-w-5xl mx-auto px-4 py-12 md:py-14 text-center">
         <h1 class="font-serif text-3xl md:text-4xl font-bold leading-tight text-white mb-4">
           员工名册
-          <span :style="{ color: 'rgba(255, 255, 255, 0.55)' }">· 代码编排的数字员工</span>
+          <span :style="{ color: 'rgba(255, 255, 255, 0.55)' }">· 定制化数字员工</span>
         </h1>
         <div class="w-20 h-0.5 mx-auto mb-4" :style="{ backgroundColor: 'rgba(255, 255, 255, 0.55)' }"></div>
         <p class="text-sm md:text-base max-w-2xl mx-auto" :style="{ color: 'rgba(255,255,255,0.75)' }">
-          每一位员工都是代码开发的 LangGraph 编排体——固定流程、深度调优、开箱即用。点击卡片进入专属工作台。
+          这里的员工都是代码开发的定制化数字员工——固定流程、深度调优、开箱即用。点击卡片进入它自己的界面。
         </p>
       </div>
     </section>
@@ -66,7 +69,7 @@ const employees = [
             <div
               class="w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg font-bold font-serif shrink-0"
               :style="{
-                background: e.online ? 'linear-gradient(135deg, #00e0bb, #00b48a)' : 'var(--bg-tertiary)',
+                background: e.online ? 'var(--brand-grad)' : 'var(--bg-tertiary)',
                 color: e.online ? '#fff' : 'var(--text-muted)',
                 boxShadow: e.online ? '0 4px 12px rgba(0, 208, 160, 0.3)' : 'none'
               }"
@@ -74,6 +77,7 @@ const employees = [
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 class="font-semibold text-base m-0" :style="{ color: 'var(--text)' }">{{ e.name }}</h3>
+                <span v-if="e.custom" class="emp-badge-custom">定制化</span>
                 <span
                   class="text-xs px-2 py-0.5 rounded-full"
                   :style="e.online
@@ -84,7 +88,7 @@ const employees = [
               <p class="text-xs m-0 mt-0.5 tracking-wide" :style="{ color: 'var(--nav-active)' }">{{ e.role }}</p>
             </div>
             <!-- 跳转指示 -->
-            <svg v-if="e.online" class="w-4 h-4 shrink-0 mt-1" fill="none" stroke="var(--text-muted)" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            <AppIcon v-if="e.online" class="emp-go" name="chevron-right" :size="16" />
           </div>
 
           <p class="text-sm leading-relaxed mb-3" :style="{ color: 'var(--text-secondary)' }">{{ e.desc }}</p>
@@ -98,8 +102,8 @@ const employees = [
                   ? { borderColor: 'var(--primary-light)', color: 'var(--text)' }
                   : {}"
               >{{ node }}</span>
-              <svg v-if="i < e.flow.length" class="emp-arrow" fill="none" stroke="var(--text-muted)" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7-7 7M10 5l7 7-7 7" opacity="0.55" /></svg>
-              <span v-if="e.loop && i === e.flow.length - 1" class="emp-loop" title="自检不达标回环重试">↺</span>
+              <AppIcon v-if="i < e.flow.length" class="emp-arrow" name="chevron-right" :size="12" />
+              <AppIcon v-if="e.loop && i === e.flow.length - 1" class="emp-loop" name="rotate" :size="12" />
             </template>
           </div>
 
@@ -117,12 +121,12 @@ const employees = [
 
           <!-- 底部动作 -->
           <div class="mt-auto pt-1 flex items-center justify-between">
-            <span class="text-xs" :style="{ color: 'var(--text-muted)' }">{{ e.online ? '点击卡片进入专属工作台' : '编制中 · 敬请期待' }}</span>
+            <span class="text-xs" :style="{ color: 'var(--text-muted)' }">{{ e.online ? '点击卡片进入法律助手' : '编制中 · 敬请期待' }}</span>
             <span
               v-if="e.online"
               class="text-xs font-semibold"
               :style="{ color: 'var(--nav-active)' }"
-            >{{ auth.isLoggedIn ? '进入工作台 →' : '登录后进入 →' }}</span>
+            >{{ auth.isLoggedIn ? '进入法律助手 →' : '登录后进入 →' }}</span>
           </div>
         </component>
       </div>
@@ -132,11 +136,11 @@ const employees = [
         class="mt-6 rounded-xl border px-5 py-4 text-sm flex items-start gap-3"
         :style="{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }"
       >
-        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="var(--text-secondary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <AppIcon class="emp-note-ico" name="info" :size="16" />
         <p class="m-0 leading-relaxed">
-          名册员工是<b>代码编排的固定流程</b>，点击即进入专属工作台；自由装配模型与 MCP 的通用任务请在
-          <router-link to="/" class="font-semibold no-underline" :style="{ color: 'var(--nav-active)' }">主页对话区</router-link>
-          发起。
+          名册员工是<b>代码开发的定制化员工</b>，点击即进入它自己的界面；工作台里的
+          <router-link to="/employees" class="font-semibold no-underline" :style="{ color: 'var(--nav-active)' }">数字员工</router-link>
+          是自由装配模型与 MCP 的通用 Agent。
         </p>
       </div>
     </section>
@@ -146,6 +150,16 @@ const employees = [
 <style scoped>
 .emp-card {
   transition: transform 0.12s, box-shadow 0.12s;
+}
+
+/* 定制化徽标：和「在岗」区分开——一个是状态，一个是员工性质 */
+.emp-badge-custom {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--nav-active);
+  background: var(--accent-soft-strong);
 }
 
 .emp-card-link {
@@ -177,14 +191,18 @@ const employees = [
 }
 
 .emp-arrow {
-  width: 12px;
-  height: 12px;
   flex-shrink: 0;
+  color: var(--text-muted);
+  opacity: .6;
 }
 
+/* 回环箭头：压到主色，和流程节点区分开 */
 .emp-loop {
-  font-size: 14px;
   color: var(--accent);
   margin-left: -2px;
 }
+
+/* 卡片右上跳转指示 + 底部说明图标 */
+.emp-go { color: var(--text-muted); margin-top: 2px; }
+.emp-note-ico { color: var(--text-secondary); margin-top: 2px; flex-shrink: 0; }
 </style>

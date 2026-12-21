@@ -4,6 +4,12 @@ import { getSessions, getMessages, deleteSession, streamSendMessage, streamResum
 
 export const useChatStore = defineStore('chat', () => {
   const sessions = ref([])
+  // 全量会话（跨员工）：左栏按「员工 → 其会话」分组渲染时用；
+  // sessions 仍是「当前员工」的子集，保持原有调用方语义不变
+  const allSessions = ref([])
+  // 当前员工：会话的一级归属。切换员工 = 换一组会话，新对话就是该员工的新实例。
+  // 默认落法律员工（内置）；用户在左栏新建的员工由 loadEmployees 后的回落逻辑接管
+  const currentEmployeeId = ref('legal')
   const currentSessionId = ref(null)
   const messages = ref([])
   const isStreaming = ref(false)
@@ -17,9 +23,18 @@ export const useChatStore = defineStore('chat', () => {
     sessions.value.find((s) => s.session_id === currentSessionId.value) || null
   )
 
-  async function loadSessions() {
+  /**
+   * 加载会话列表：一次取全量（后端上限 50），再本地按员工切分
+   * - allSessions = 跨员工全量，供左栏「员工 → 会话」分组
+   * - sessions = 当前员工的子集，维持原有调用方语义
+   * 只发一次请求，避免「全量 + 过滤」两次往返
+   */
+  async function loadSessions(employeeId) {
+    if (employeeId) currentEmployeeId.value = employeeId
     try {
-      sessions.value = await getSessions()
+      const all = await getSessions()
+      allSessions.value = all
+      sessions.value = all.filter((s) => s.employee_id === currentEmployeeId.value)
     } catch {
       // 静默处理
     }
@@ -65,6 +80,7 @@ export const useChatStore = defineStore('chat', () => {
     try {
       await deleteSession(sessionId)
       sessions.value = sessions.value.filter((s) => s.session_id !== sessionId)
+      allSessions.value = allSessions.value.filter((s) => s.session_id !== sessionId)
       if (currentSessionId.value === sessionId) {
         newSession()
       }
@@ -158,7 +174,9 @@ export const useChatStore = defineStore('chat', () => {
     isStreaming.value = true
 
     try {
-      const { abort, stream } = streamSendMessage(text, currentSessionId.value)
+      const { abort, stream } = streamSendMessage(
+        text, currentSessionId.value, currentEmployeeId.value
+      )
       abortController.value = abort
       await _consumeStream(stream, aiIdx)
     } catch (e) {
@@ -174,6 +192,8 @@ export const useChatStore = defineStore('chat', () => {
     } finally {
       isStreaming.value = false
       abortController.value = null
+      // 消息已落库，刷新会话列表让左栏标题从「新对话」变成首条提问
+      await loadSessions()
     }
 
     return currentSessionId.value
@@ -258,8 +278,18 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  /** 切换员工：会话列表按新员工重载，当前对话清空（新对话 = 新实例） */
+  async function switchEmployee(employeeId) {
+    if (currentEmployeeId.value === employeeId) return
+    currentEmployeeId.value = employeeId
+    newSession()
+    await loadSessions(employeeId)
+  }
+
   return {
     sessions,
+    allSessions,
+    currentEmployeeId,
     currentSessionId,
     messages,
     isStreaming,
@@ -268,6 +298,7 @@ export const useChatStore = defineStore('chat', () => {
     currentSession,
     loadSessions,
     loadMessages,
+    switchEmployee,
     newSession,
     removeSession,
     sendMessage,

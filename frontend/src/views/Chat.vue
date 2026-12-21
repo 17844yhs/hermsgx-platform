@@ -1,4 +1,6 @@
 <script setup>
+// 法律助手界面：定制化员工「法律员工」的对话页（左侧会话栏 + 对话区）
+// 同上下文还有：文书生成 /documents、案例检索 /cases、记忆 /legal/memory
 import { onMounted, watch, ref, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatStore } from '../stores/chat'
@@ -7,14 +9,20 @@ import ChatMessage from '../components/chat/ChatMessage.vue'
 import ChatInput from '../components/chat/ChatInput.vue'
 import InterruptCard from '../components/chat/InterruptCard.vue'
 
+// 对话路由只认 employee_id：legal 走 LangGraph 图
+const LEGAL = 'legal'
+
 const route = useRoute()
 const chat = useChatStore()
 const messagesEnd = ref(null)
 const showSidebar = ref(true)
 
 // 加载会话列表
-onMounted(() => {
-  chat.loadSessions()
+onMounted(async () => {
+  // 法律助手固定是 legal 员工：先定员工再拉它自己的会话
+  chat.currentEmployeeId = LEGAL
+  chat.newSession()
+  await chat.loadSessions(LEGAL)
   // 如果路由有 sessionId，加载对应会话
   if (route.params.sessionId) {
     chat.loadMessages(route.params.sessionId)
@@ -48,7 +56,7 @@ watch(
     <button
       @click="showSidebar = !showSidebar"
       class="md:hidden fixed bottom-20 left-4 z-10 w-10 h-10 rounded-full shadow-lg flex items-center justify-center text-sm cursor-pointer"
-      :style="{ backgroundColor: 'var(--primary-dark)', color: '#fff' }"
+      :style="{ backgroundColor: 'var(--primary)', color: '#fff' }"
     >
       {{ showSidebar ? '✕' : '☰' }}
     </button>
@@ -81,7 +89,7 @@ watch(
         <button
           @click="chat.continueGeneration()"
           class="px-4 py-2 rounded-full text-sm shadow-md transition hover:opacity-90 cursor-pointer"
-          :style="{ backgroundColor: 'var(--primary-dark)', color: '#fff' }"
+          :style="{ backgroundColor: 'var(--primary)', color: '#fff' }"
         >
           ⟳ 继续生成（上次回答因中断未完成）
         </button>

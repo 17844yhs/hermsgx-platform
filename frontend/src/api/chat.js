@@ -1,7 +1,13 @@
 import client from './client'
 
-export async function getSessions() {
-  const { data } = await client.get('/chat/sessions')
+/**
+ * 会话列表（按员工分组用）：传 employeeId 只取该员工的会话
+ * GET /api/v1/chat/sessions?employee_id=xxx
+ */
+export async function getSessions(employeeId) {
+  const { data } = await client.get('/chat/sessions', {
+    params: employeeId ? { employee_id: employeeId } : {},
+  })
   return data.sessions
 }
 
@@ -79,8 +85,9 @@ function parseSSEStream(response, controller) {
 /**
  * 流式发送新消息
  * POST /api/v1/chat/stream
+ * employeeId：会话归属员工（legal 走图编排，其余走 Hermes 底座）
  */
-export function streamSendMessage(message, sessionId) {
+export function streamSendMessage(message, sessionId, employeeId) {
   const controller = new AbortController()
 
   const response = fetch('/api/v1/chat/stream', {
@@ -89,7 +96,11 @@ export function streamSendMessage(message, sessionId) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
-    body: JSON.stringify({ message, session_id: sessionId || null }),
+    body: JSON.stringify({
+      message,
+      session_id: sessionId || null,
+      employee_id: employeeId || null,
+    }),
     signal: controller.signal,
   })
 

@@ -108,7 +108,7 @@ const scopeLabel = { local: '本地', remote: '远程' }
 
 // 技能类型主题色（市场类 UI 通行做法：每类一个品牌色 icon 块）
 const TYPE_COLORS = {
-  Skill: '#00d0a0',   // 薄荷绿：与品牌色一致
+  Skill: '#4353e8',   // 靛蓝：与品牌主色一致
   MCP: '#3b82f6',     // 蓝：连接/服务
   Tool: '#f59e0b',    // 橙：工具/执行
   Plugin: '#8b5cf6',  // 紫：扩展/插件

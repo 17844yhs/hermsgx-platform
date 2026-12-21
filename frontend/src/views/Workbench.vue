@@ -1,9 +1,12 @@
 <script setup>
+// 已废弃：主页改由 AgentWorkspace.vue 接管（员工列表 → 会话 → 真实对话）。
+// 本文件的 mock 工作流与任务侧栏保留作设计参考，不再注册到路由。
 import { ref, computed, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import ThemeToggle from '../components/ThemeToggle.vue'
 import TaskComposer from '../components/TaskComposer.vue'
+import { mcpOptions } from '../constants/taskOptions'
 
 const auth = useAuthStore()
 const router = useRouter()

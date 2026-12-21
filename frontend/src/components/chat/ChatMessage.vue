@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { marked } from 'marked'
 
+import AppIcon from '../AppIcon.vue'
+
 const props = defineProps({
   message: { type: Object, required: true },
 })
@@ -25,29 +27,31 @@ const riskStyle = computed(() => {
 
 <template>
   <div class="flex gap-3 px-4 py-5" :class="{ 'flex-row-reverse': isUser }">
-    <!-- 头像：用户=品牌绿圆标；AI=品牌渐变 + 浅绿环天平 -->
+    <!-- 头像：用户=靛蓝圆标；AI=品牌渐变 + 白环天平 -->
     <div
       class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-medium text-white"
       :style="isUser
-        ? { backgroundColor: 'var(--primary-dark)' }
+        ? { backgroundColor: 'var(--primary)' }
         : {
-            background: 'linear-gradient(135deg, var(--primary-light) 0%, var(--primary-dark) 100%)',
-            boxShadow: 'inset 0 0 0 1px rgba(134, 239, 172, 0.5), 0 1px 4px rgba(0, 0, 0, 0.22)',
+            background: 'var(--brand-grad)',
+            boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(30, 36, 64, 0.18)',
           }"
     >
       <span v-if="isUser">我</span>
-      <svg v-else viewBox="0 0 24 24" fill="currentColor" class="w-[18px] h-[18px]" style="color: #ffffff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35))" aria-hidden="true">
-        <path fill-rule="evenodd" d="M12 2.25a.75.75 0 0 1 .75.75v.756a49.106 49.106 0 0 1 9.152 1 .75.75 0 0 1-.152 1.485h-1.918l2.474 10.124a.75.75 0 0 1-.375.84A6.723 6.723 0 0 1 18.75 18a6.723 6.723 0 0 1-3.181-.795.75.75 0 0 1-.375-.84L17.668 6.25h-1.918a.75.75 0 0 1-.152-1.485 49.105 49.105 0 0 1 5.447-.93A49.099 49.099 0 0 0 12.75 5.26v10.727a12.001 12.001 0 0 0 3.5.928.75.75 0 0 1 0 1.485 13.5 13.5 0 0 1-8.5 0 .75.75 0 0 1 0-1.485 12.001 12.001 0 0 0 3.5-.928V5.26c-1.761.132-3.503.45-5.213.947a49.105 49.105 0 0 1 5.447.93.75.75 0 0 1-.152 1.486h-1.916l2.474 10.124a.75.75 0 0 1-.375.84A6.723 6.723 0 0 1 5.25 18a6.723 6.723 0 0 1-3.181-.795.75.75 0 0 1-.375-.84L4.168 6.249H2.25a.75.75 0 0 1-.152-1.485 49.074 49.074 0 0 1 9.152-.999V3a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
-      </svg>
+      <AppIcon v-else name="scale" :size="17" :stroke-width="2" />
     </div>
 
     <!-- 内容区 -->
     <div class="max-w-[75%] min-w-0">
-      <!-- 用户消息 -->
+      <!-- 用户消息：实底主色气泡（白字），是整屏唯一的高饱和块 -->
       <div
         v-if="isUser"
-        class="px-4 py-2.5 rounded-2xl text-sm leading-relaxed"
-        :style="{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text)' }"
+        class="px-4 py-2.5 text-sm leading-relaxed"
+        :style="{
+          backgroundColor: 'var(--primary)',
+          color: '#fff',
+          borderRadius: '12px 12px 4px 12px',
+        }"
       >
         {{ message.content }}
       </div>
@@ -89,18 +93,29 @@ const riskStyle = computed(() => {
           </div>
         </div>
 
-        <!-- 正在流式输出或已有内容 -->
+        <!-- 正在流式输出或已有内容：白卡片 + 冷灰描边（同参考产品的回答块） -->
         <div
           v-if="message.content"
-          class="px-4 py-2.5 rounded-2xl text-sm leading-relaxed markdown-body"
-          :style="{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text)' }"
+          class="px-4 py-2.5 text-sm leading-relaxed markdown-body"
+          :style="{
+            backgroundColor: 'var(--bg)',
+            border: '1px solid var(--border-strong)',
+            color: 'var(--text)',
+            borderRadius: '12px',
+            boxShadow: 'var(--shadow-sm)',
+          }"
         >
           <div v-html="renderedContent"></div>
         </div>
         <div
           v-else-if="!(message.stages && message.stages.length > 0)"
-          class="px-4 py-2.5 rounded-2xl"
-          :style="{ backgroundColor: 'var(--bg-secondary)' }"
+          class="px-4 py-2.5"
+          :style="{
+            backgroundColor: 'var(--bg)',
+            border: '1px solid var(--border)',
+            borderRadius: '12px',
+            boxShadow: 'var(--shadow-sm)',
+          }"
         >
           <span class="inline-block w-2 h-4 rounded" :style="{ backgroundColor: 'var(--text-secondary)' }" style="animation: blink 1s infinite;"></span>
         </div>
@@ -111,7 +126,7 @@ const riskStyle = computed(() => {
           class="px-4 py-3 rounded-xl border text-xs space-y-1.5"
           :style="{
             backgroundColor: 'var(--bg)',
-            borderColor: 'var(--border)',
+            borderColor: 'var(--border-strong)',
             color: 'var(--text-secondary)',
           }"
         >

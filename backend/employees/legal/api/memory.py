@@ -1,9 +1,10 @@
-"""长期记忆管理 API（14.3 用户主权模式）
+"""法律员工「我的背景」API（14.3 用户主权模式）
 
-用户在前端手动维护跨会话背景资料（非 agent 自动抽取）：
+法律员工独立持有的一份跨会话背景资料（旧单层记忆方式）：
 - 法律场景 agent 记错事实的代价高于记不住——授权与准确性都由用户背书
 - 存储走 LangGraph PostgresStore（与 checkpoint 同一套 PG），namespace 按 user_id 分区
 - 注入在请求时现查现用（workflow._load_user_memories），不进 checkpoint
+- 与工作台数字员工的员工记忆/租户记忆互相隔离
 """
 import uuid
 import logging
@@ -14,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from shared.dependencies import get_current_user
 from shared.models.user import User
-from employees.legal.llm.checkpoint import get_store
+from shared.llm.checkpoint import get_store
 from shared.config import settings
 
 logger = logging.getLogger("employees.legal.api.memory")

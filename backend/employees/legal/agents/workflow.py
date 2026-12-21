@@ -20,7 +20,7 @@ from employees.legal.agents.supervisor import (
     combiner_node,
 )
 from employees.legal.agents.human_loop import check_intent, info_gathering
-from employees.legal.llm.checkpoint import get_checkpointer, get_store
+from shared.llm.checkpoint import get_checkpointer, get_store
 from employees.legal.llm.context_manager import split_history, estimate_chars
 from shared.llm.guardrails import check_input_guardrail, find_output_violation, OUTPUT_FALLBACK
 from shared.config import settings

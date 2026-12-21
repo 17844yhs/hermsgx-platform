@@ -2,6 +2,7 @@
 // 任务输入卡（Trae Agent 式）：输入框 + 底部工具条（模型/MCP/技能 弹层标签）
 // 空态居中展示、对话态沉底，两处由父组件复用；配置选项与弹层状态组件内自治
 import { ref, computed } from 'vue'
+import { models, mcpOptions, skillOptions } from '../constants/taskOptions'
 
 const props = defineProps({
   agentName: { type: String, required: true },   // 默认 placeholder 文案
@@ -13,16 +14,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['send', 'pick-model', 'toggle-tool'])
-
-const models = ['DeepSeek-V3', 'GPT-4o', 'Claude-Sonnet', 'Qwen-Max']   // TODO-BE: 从配置中心拉取
-const mcpOptions = [
-  { id: 'legal-mcp', label: '法律检索 MCP' },
-  { id: 'web', label: '网页搜索' },
-]
-const skillOptions = [
-  { id: 'doc', label: '文档生成 Skill' },
-  { id: 'mail', label: '邮件通知' },
-]
 
 const draft = ref('')
 const addMenuOpen = ref(false)       // ⊕ 装配菜单

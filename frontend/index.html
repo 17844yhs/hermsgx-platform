@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- iOS 添加到主屏用位图版本（SVG 不被支持） -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Safari 固定标签页用同一枚图标 + 品牌色 -->
+    <link rel="mask-icon" href="/favicon.svg" color="#4353E8" />
+    <!-- 移动端浏览器地址栏/状态栏跟随品牌色 -->
+    <meta name="theme-color" content="#4353E8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hermsgx · 数字员工平台</title>
   </head>

@@ -1,8 +1,11 @@
 """EmployeeRegistry 员工注册表（阶段 2 实现）
 
 员工 = {id, name, description, system_prompt, enabled_toolsets, handler}
-  - Nova      → Hermes AIAgent 实例（阻塞 ask()，需 to_thread 包装）
-  - 法律助手  → LangGraph adapter（astream_events → 统一事件流）
+  - Nova      → **Hermes 底座**（AIAgent 实例，阻塞 ask()，需 to_thread 包装）；
+                对外不作为一个「员工」暴露：用户新建员工时装配的技能都跑在这上面
+  - 法律助手  → LangGraph adapter（astream_events → 统一事件流），唯一内置员工
+
+对外名册以 `app/services/employees.py` 为准（内置法律员工 + 用户新建员工）。
 
 依赖单向（路线图 4.4）：core 不 import apps/；对 employees 仅在
 default_registry() 内延迟导入，保证 core 可独立导入与单测。

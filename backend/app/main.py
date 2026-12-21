@@ -41,7 +41,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from shared.db.database import init_db,close_db
 from employees.legal.rag.vector_store import init_vector_store
-from employees.legal.llm.checkpoint import init_checkpointer, close_checkpointer, init_store
+from shared.llm.checkpoint import init_checkpointer, close_checkpointer, init_store
 from shared.cache.redis_cache import ping_cache, close_cache
 from shared.exceptions.handlers import register_exception_handlers, TraceIdMiddleware
 
@@ -124,16 +124,22 @@ register_exception_handlers(app)
 # traceId 中间件：每个请求生成/透传排查 ID，响应头与错误体都会携带
 app.add_middleware(TraceIdMiddleware)
 
-from app.api import auth, graphclaw
-from employees.legal.api import cases, chat, documents, memory
+from app.api import auth, chat, employees, graphclaw
+from app.api import memory as platform_memory
+from employees.legal.api import cases, documents
+from employees.legal.api import memory as legal_memory
 
 # API 版本化前缀：未来不兼容变更可并存 /api/v2，旧客户端不受影响
 API_V1_PREFIX = "/api/v1"
 app.include_router(auth.router, prefix=f"{API_V1_PREFIX}/auth", tags=["认证"])
+app.include_router(employees.router, prefix=f"{API_V1_PREFIX}/employees", tags=["员工"])
 app.include_router(chat.router, prefix=f"{API_V1_PREFIX}/chat", tags=["聊天"])
 app.include_router(documents.router, prefix=f"{API_V1_PREFIX}/documents", tags=["文书"])
 app.include_router(cases.router, prefix=f"{API_V1_PREFIX}/cases", tags=["案例"])
-app.include_router(memory.router, prefix=f"{API_V1_PREFIX}/memory", tags=["长期记忆"])
+# 记忆中心（工作台数字员工：员工记忆/短期记忆/租户记忆）
+app.include_router(platform_memory.router, prefix=f"{API_V1_PREFIX}/memory", tags=["记忆"])
+# 法律员工「我的背景」：独立旧单层记忆（/memory 与 /memory/{key}）
+app.include_router(legal_memory.router, prefix=f"{API_V1_PREFIX}/memory", tags=["法律-我的背景"])
 app.include_router(
     graphclaw.router, prefix=f"{API_V1_PREFIX}/graphclaw", tags=["GraphClaw"]
 )

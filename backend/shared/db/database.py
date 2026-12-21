@@ -13,12 +13,13 @@ from shared.config import settings
 
 MODEL_MODULES = [
     "shared.models.user",
+    "shared.models.chat",
     "employees.legal.models.case",
-    "employees.legal.models.chat",
     "employees.legal.models.document",
     "employees.legal.models.law",
     "employees.legal.models.eval_dataset",
     "shared.models.graphclaw",
+    "shared.models.employee",
 ]
 
 
