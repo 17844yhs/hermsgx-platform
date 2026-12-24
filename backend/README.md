@@ -1,6 +1,6 @@
 # Hermsgx 后端
 
-FastAPI 后端：**平台数字员工（Hermes 底座）+ 法律助手（LangGraph 定制化员工）** 双运行时。完整架构基线与边界迁移清单见根目录 [ARCHITECTURE.md](../ARCHITECTURE.md)。
+FastAPI 后端：**平台数字员工（Hermes 底座）+ 法律助手（LangGraph 定制化员工）** 双运行时。两条运行时互不依赖，依赖边界：`shared/` 不反向依赖 `app/` / `employees/` / `core/`，LangGraph / LangChain 仅允许出现在 `employees/legal/` 内。
 
 ## 架构概览
 
@@ -136,7 +136,7 @@ uv run pytest tests/unit -q     # 单元测试（零外部依赖）
 uv run pytest -k graphclaw -v   # 按关键字过滤
 ```
 
-> 当前尚无 `tests/unit/test_architecture_boundary.py` 边界静态测试（设计见 ARCHITECTURE.md §6）。
+> 依赖边界目前靠代码评审约束，尚未补充 `tests/unit/test_architecture_boundary.py` 静态边界测试。
 
 ## 项目结构
 

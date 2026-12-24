@@ -15,10 +15,11 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, develop]
     tags:
       - "v*"
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -134,6 +135,9 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          # backend/Dockerfile 会 COPY vendor（Hermes 以 editable path 依赖引入）
+          submodules: recursive
 
       - uses: docker/setup-buildx-action@v3
 

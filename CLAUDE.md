@@ -4,7 +4,7 @@
 
 Hermsgx（LegalMind 系）是一个基于 **Hermes 底座 + 自研调度层** 的**数字员工平台**：用户可在工作台「新建员工」并用技能组合装配出自己的数字员工（跑在 Hermes `AIAgent` 上），每个员工有独立会话、系统提示词与快捷问题；平台同时内置一个**法律助手**作为代码开发的「定制化员工」（独立 LangGraph 图编排，提供法律问答、案例检索、文书生成、HITL 中断恢复与长期记忆）。
 
-> 架构基线与迁移清单见 [ARCHITECTURE.md](ARCHITECTURE.md)，施工路线图见 [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)，法律助手优化计划见 [法律助手优化迭代/UPGRADE_PLAN.md](法律助手优化迭代/UPGRADE_PLAN.md)。
+> 架构基线、施工路线图与优化计划属于本地内部文档（`ARCHITECTURE.md` / `PLATFORM_ROADMAP.md` / `法律助手优化迭代/UPGRADE_PLAN.md`），已列入 `.gitignore` 不随仓库分发；仓库内公开文档见 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md`。
 
 ## 技术栈
 
@@ -37,7 +37,7 @@ hermsgx-platform/
 │   │       ├── services/         # case_service
 │   │       ├── tools/            # search_tool
 │   │       └── adapter.py        # astream_events → 统一事件流
-│   ├── shared/                   # 平台基建（框架无关；现状偏差见 ARCHITECTURE.md §2.2）
+│   ├── shared/                   # 平台基建（框架无关）
 │   │   ├── config.py, dependencies.py
 │   │   ├── db/database.py        # Tortoise + MODEL_MODULES + 迁移 CLI
 │   │   ├── cache/redis_cache.py
@@ -61,7 +61,7 @@ hermsgx-platform/
 │       ├── constants/            # avatars.js / taskOptions.js
 │       ├── router/index.js
 │       └── style.css             # 明/暗主题 + legal-theme 变量
-└── 法律助手优化迭代/             # UPGRADE_PLAN.md 等内部文档
+└── 法律助手优化迭代/             # 本地内部文档（gitignore，不随仓库分发）
 ```
 
 ## 核心架构
@@ -133,7 +133,7 @@ uv run python -m tortoise -c shared.db.database.TORTOISE_ORM migrate
 - **`UPGRADE_PLAN.md`**（改造计划）：待做功能规划 + 概念讲解 + 参考资料；完成的功能项标记 ✅ 并保留原文
 - **`优化项目.md`**（执行日志）：已完成功能/Bug 修复（附文件引用与根因）+【待做】条目，极简风格
 
-完成一个功能或修复 Bug 时，两份文档都要按 `project_rules.md` 中的同步规则表更新；同时检查 ARCHITECTURE.md、PLATFORM_ROADMAP.md、README.md、CHANGELOG.md、backend/README.md、frontend/README.md 是否需要同步。
+完成一个功能或修复 Bug 时，两份文档都要按 `project_rules.md` 中的同步规则表更新；同时检查 README.md、CHANGELOG.md、backend/README.md、frontend/README.md 是否需要同步（本地内部文档 ARCHITECTURE.md、PLATFORM_ROADMAP.md 按需同步）。
 
 ## 代码规范
 
@@ -142,7 +142,7 @@ uv run python -m tortoise -c shared.db.database.TORTOISE_ORM migrate
 - Python 使用 `uv` 管理依赖，配置文件为 `pyproject.toml`
 - 前端使用 Vue 3 `<script setup>` 组合式 API
 - 提交规范遵循 Conventional Commits（见 CONTRIBUTING.md）
-- 架构边界：`shared/` 不得 import `app/`/`employees/`/`core/`；`employees/nova.py`、`app/services/chat.py`、`shared/memory/`、`shared/llm/` 不得新增 LangGraph/LangChain import；`app/api/chat.py` 对 legal 只允许函数内惰性导入（当前遗留偏差与迁移清单见 ARCHITECTURE.md §2.2 / §7）
+- 架构边界：`shared/` 不得 import `app/`/`employees/`/`core/`；`employees/nova.py`、`app/services/chat.py`、`shared/memory/`、`shared/llm/` 不得新增 LangGraph/LangChain import；`app/api/chat.py` 对 legal 只允许函数内惰性导入
 
 ### LangGraph/LangChain 代码规范（法律助手内）
 

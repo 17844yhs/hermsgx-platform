@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Vue_3-3.5-4FC08D?logo=vue.js" alt="Vue 3"/>
   <img src="https://img.shields.io/badge/LangGraph-1.2-FF6F00" alt="LangGraph"/>
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"/>
-  <a href="https://github.com/17844yhs/RAG_langgrpah-legalMind/actions/workflows/ci.yml"><img src="https://github.com/17844yhs/RAG_langgrpah-legalMind/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <a href="https://github.com/17844yhs/hermsgx-platform/actions/workflows/ci.yml"><img src="https://github.com/17844yhs/hermsgx-platform/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
 </p>
 
 <p align="center">
@@ -71,7 +71,7 @@ flowchart TB
 ```
 
 - 两条员工运行时互不依赖；`app/api/chat.py` 按 `employee_id` 分流（`legal` 惰性委托法律图，其余走 Hermes）。
-- 详细边界、接口契约、数据归属与待迁移项见 [ARCHITECTURE.md](ARCHITECTURE.md)（当前仍有 LangGraph 设施位于 `shared/llm/`，迁移清单见该文第 7 节）。
+- 依赖边界：`shared/` 不反向依赖 `app/` / `employees/` / `core/`；LangGraph / LangChain 仅允许出现在 `employees/legal/` 内（历史遗留的 `shared/llm/` 设施仍在逐步收口）。
 
 ### 法律助手工作流
 
@@ -113,8 +113,8 @@ flowchart TD
 ### 1. 克隆项目（含 Hermes submodule）
 
 ```bash
-git clone --recurse-submodules https://github.com/your-username/legal-mind.git
-cd legal-mind
+git clone --recurse-submodules https://github.com/17844yhs/hermsgx-platform.git
+cd hermsgx-platform
 ```
 
 ### 2. 启动基础设施
@@ -219,8 +219,6 @@ hermsgx-platform/
 │   ├── Dockerfile
 │   ├── nginx.conf
 │   └── package.json
-├── ARCHITECTURE.md                 # 架构基线（模块边界/契约/数据/迁移清单）
-├── PLATFORM_ROADMAP.md             # 改造路线图
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 └── README.md
@@ -281,6 +279,10 @@ uv run pytest tests/unit -q   # 单元测试（零外部依赖）
 | 检索 Hit@5 / MRR@5（20 条场景问答子集） | 90% / 0.875 |
 
 压测脚本与报告见 [loadtest/README.md](loadtest/README.md)。
+
+## 🤝 参与贡献
+
+欢迎提交 Issue 与 Pull Request，开发流程、提交规范与自检清单见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 📄 许可证
 

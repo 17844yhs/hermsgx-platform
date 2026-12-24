@@ -1,6 +1,6 @@
 # 更新日志
 
-本文件记录 LegalMind 项目的所有重要变更。
+本文件记录 Hermsgx 数字员工平台（LegalMind 系）的所有重要变更。
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
@@ -30,7 +30,7 @@
 - **🕸️ GraphClaw 自动化视图重做**（[GraphClaw.vue](frontend/src/views/GraphClaw.vue)）：「定时任务」统一更名为「自动化」（侧栏导航、页面标题/按钮/空态/表单、技能连接器描述、Workbench 旧视图同步）；工具栏（全部/运行中/已暂停/上次失败 tab 带计数 + 搜索）+ 双列卡片网格（启停开关、结果配色）+ 新建自动化表单卡片 + 空态；技能连接器视图保持不变
 - **🕘 自动化执行历史**：新增 `GraphClawTaskRun` 模型 + 迁移 [0011_add_graphclaw_task_runs.py](backend/shared/models/migrations/0011_add_graphclaw_task_runs.py)（`status`/`source`/`summary`/`duration_ms`/`executed_at`，按任务级联删除）；新增 `GET /api/v1/graphclaw/tasks/{id}/history`（[app/api/graphclaw.py](backend/app/api/graphclaw.py)，按执行时间倒序最多 50 条）；首启 seed 为 3 条示例自动化回填历史（[app/services/graphclaw.py](backend/app/services/graphclaw.py)）；前端卡片底部「历史」按钮懒加载并展开面板展示成功/失败、执行时间、耗时与摘要（[frontend/src/api/graphclaw.js](frontend/src/api/graphclaw.js)）；API 测试新增历史用例（95 passed）
 - **🎨 细节**：[ChatInput.vue](frontend/src/components/chat/ChatInput.vue) 圆角卡片 + 聚焦环 + 发送按钮态；[ChatMessage.vue](frontend/src/components/chat/ChatMessage.vue) / [MemoryManage.vue](frontend/src/views/MemoryManage.vue) / [EmployeeLibrary.vue](frontend/src/views/EmployeeLibrary.vue) / [EmployeeCreateModal.vue](frontend/src/components/EmployeeCreateModal.vue) 样式与交互同步；新增头像预设资源 `frontend/public/avatars/` + `constants/avatars.js`
-- **📚 架构与文档对齐当前实现**：[ARCHITECTURE.md](ARCHITECTURE.md) 按 2026-12-24 代码现状重写（实际目录、接口契约、数据归属、迁移 0001~0010、依赖边界现状核对表、ADRs 增补 ADR-7 员工模型 / ADR-8 审计、第 7 节 6 项边界迁移明确标注待实现）；[PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md) 进度速览/前端快照/状态归属同步；[CLAUDE.md](CLAUDE.md)、[README.md](README.md)、[backend/README.md](backend/README.md)、[frontend/README.md](frontend/README.md) 从旧 `legal_mind` 布局更新为当前双运行时平台结构与 API 列表
+- **📚 架构与文档对齐当前实现**：`ARCHITECTURE.md` 按 2026-12-24 代码现状重写（实际目录、接口契约、数据归属、迁移 0001~0010、依赖边界现状核对表、ADRs 增补 ADR-7 员工模型 / ADR-8 审计、第 7 节 6 项边界迁移明确标注待实现，本地内部文档）；`PLATFORM_ROADMAP.md` 进度速览/前端快照/状态归属同步（本地内部文档）；[CLAUDE.md](CLAUDE.md)、[README.md](README.md)、[backend/README.md](backend/README.md)、[frontend/README.md](frontend/README.md) 从旧 `legal_mind` 布局更新为当前双运行时平台结构与 API 列表
 - **🖱️ 修复工作台子视图无法纵向滚动**：`.aw-main` 为 `overflow: hidden` 的固定高度布局，嵌套在其中的 GraphClaw/员工库/员工详情/记忆等子视图内容超出时被裁切（自动化卡片多或历史记录多时看不到下方内容）——[AgentWorkspace.vue](frontend/src/views/AgentWorkspace.vue) 为 `<router-view>` 增加 `.aw-route` 独立滚动容器（`flex:1 + min-height:0 + overflow-y:auto`）；同时移除 [GraphClaw.vue](frontend/src/views/GraphClaw.vue) 历史列表的内层 `max-height/overflow` 嵌套滚动，统一由页面外层单一滚动容器处理，卡片/历史再多也能连续下滑
 - **🔧 配置示例清理**：`.env.example` 移除重复且过时的 `RAG_TOP_K` / `RAG_SCORE_THRESHOLD=0.7` 块（当前默认阈值 `0.05`）
 

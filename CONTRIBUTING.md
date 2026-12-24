@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢您对 LegalMind 项目的关注！我们欢迎任何形式的贡献。
+感谢您对 Hermsgx 数字员工平台（LegalMind 系）的关注！我们欢迎任何形式的贡献。
 
 ## 开发流程
 
@@ -33,6 +33,7 @@
 - 使用类型注解（type hints）
 - 注释使用中文，与现有代码风格一致
 - async 函数中禁止同步阻塞调用，CPU 密集型操作使用 `asyncio.to_thread()`
+- 提交前运行静态检查：`uv run ruff check app shared employees core tests`
 - 通过 `uv run pytest` 确保测试通过
 
 ### Vue / JavaScript
@@ -40,6 +41,7 @@
 - 使用 Vue 3 `<script setup>` 组合式 API
 - 组件文件名使用 PascalCase（如 `ChatMessage.vue`）
 - 使用 Pinia 管理全局状态
+- 提交前运行 `pnpm build` 确认构建通过
 
 ## 评估
 
@@ -67,7 +69,7 @@ cd backend && uv run python scripts/evaluate.py --judge
 
 ## 报告 Issue
 
-- 使用 Issue 模板创建
+- 使用仓库内的 Issue 模板（Bug 反馈 / 功能建议）创建
 - 清晰描述问题或建议
 - 附上错误日志、截图等辅助信息（如适用）
 

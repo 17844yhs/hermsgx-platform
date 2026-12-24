@@ -140,4 +140,4 @@ pnpm preview
 
 ## 后端 API 配置
 
-API 基础 URL 在 `src/api/client.js` 中配置，默认指向 `http://localhost:8000`；接口前缀 `/api/v1`（见根目录 README 的 API 概览）。
+`src/api/client.js` 中 Axios 的 `baseURL` 为 `/api/v1`（相对路径）。开发环境由 Vite 代理把 `/api` 转发到 `http://localhost:8000`（见 `vite.config.js`）；生产环境由 nginx 反向代理到后端容器（见 `nginx.conf`）。接口列表见根目录 README 的 API 概览。
