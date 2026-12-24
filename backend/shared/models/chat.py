@@ -12,6 +12,11 @@ class ChatSession(Model):
     employee_id = fields.CharField(
         max_length=40, default="legal", description="归属员工（registry id 或自建员工 UUID）"
     )
+    # 用户手动重命名的标题（空串 = 继续用首条提问自动生成）
+    title = fields.CharField(
+        max_length=100, default="", description="会话标题（空则取首条用户提问）"
+    )
+    pinned = fields.BooleanField(default=False, description="是否置顶")
     created_at = fields.DatetimeField(auto_now_add=True, description="创建时间")
 
     class Meta:

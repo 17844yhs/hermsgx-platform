@@ -7,6 +7,33 @@
 
 ## [未发布]
 
+### 新增 / 变更（2026-12-24 · 法律员工专属头像）
+
+- **🖼️ 法律员工头像**：新增 `frontend/public/avatars/legal.webp`（256×256 圆形透明 WebP，由用户提供的肖像按脸部居中裁切、排除右下角「豆包 AI 生成」水印后生成，画面无水印残留）；`constants/avatars.js` 新增 `LEGAL_AVATAR = '@legal'` 并把 `legal` 纳入 `avatarSrc` 解析（不出现在新建员工的预设头像网格）；后端 `_BUILTIN_META["legal"]["emoji"]` 改为 `"@legal"`；前端在员工名册 [Employees.vue](frontend/src/views/Employees.vue)、法律顶栏 [App.vue](frontend/src/App.vue)、法律对话 [Chat.vue](frontend/src/views/Chat.vue) 及记忆中心 [MemoryManage.vue](frontend/src/views/MemoryManage.vue) 统一渲染该头像（均保留首字/图标回退）
+
+### 新增 / 变更（2026-12-24 · 参考主流 Agent 产品栏目优化）
+
+- **💬 工作台对话**（对标 ChatGPT / Claude / Manus）：会话支持**重命名**与**置顶**（`ChatSession.title/pinned`，迁移 [0012_add_session_title_pin.py](backend/shared/models/migrations/0012_add_session_title_pin.py)，`PATCH /api/v1/chat/sessions/{id}`，置顶会话单独分组排在最前，空标题回落首条提问）；AI 回答新增**复制**按钮（剪贴板不可用时回退 `execCommand`）；输入框随内容自动增高（最高 160px）；窄屏（≤768px）左栏收成**抽屉**（顶栏菜单按钮 + 遮罩），主区吃满宽度
+- **🕹️ 自动化 / 技能连接器**（对标 Manus 定时任务 / Dify 工具市场）：自动化卡片新增**编辑**（复用表单回填，`PATCH /graphclaw/tasks/{id}`）与**自定义周期**输入；删除改为二次确认；操作结果用顶部提示条反馈（不再用加载错误横幅顶掉整个列表）；执行历史新增记录条数与来源标签（定时/手动）。技能连接器补齐**新增 / 编辑 / 删除**管理 UI（复用已有 POST/PATCH/DELETE 接口，类型/接入方式/启停可选），删除后全局生效需确认
+- **🧩 员工配置 / 员工库**（对标 GPTs / Coze / Dify 应用列表）：员工详情新增**提示词模板**（完整模板 + 角色定位/职责边界/输出格式/事实约束分段，已有段落自动跳过）、**复制一份**（名称/头像/职责/技能/提示词/快捷问题一并复制，新建接口支持 `quick_prompts`）与**去对话测试**（有未保存修改时先保存）；员工库新增**排序**（最近创建 / 名称）、**技能筛选**标签与卡片**复制**操作，并显示创建/复制/删除结果提示；新建员工弹窗新增「从模板开始」四种预置角色
+- **🧠 记忆中心**（对标 ChatGPT Memory / Claude Projects）：员工记忆与租户记忆新增**关键词搜索**、**标签筛选**、**条目编辑**（`PATCH /api/v1/memory/employee/{employeeId}/{key}` 与 `PATCH /api/v1/memory/tenant/{key}`，保留 key/创建人并记录 `updated_at`）、上限进度展示；短期记忆会话下拉显示「员工名 · 会话标题」
+- **🗂️ 员工名册**：[Employees.vue](frontend/src/views/Employees.vue) 视觉统一到当前设计令牌（浅色页头 + 品牌渐变头像 + 流程节点/技术栈标签 + 卡片 CTA），未登录点击卡片跳登录并带 `redirect`，支持键盘 Enter 进入
+- **🧪 测试**：[test_workspace_enhancements.py](backend/tests/api/test_workspace_enhancements.py)（会话重命名/置顶/清空标题/404、创建员工携带快捷问题、记忆 PATCH 校验与 404）+ [test_memory_service.py](backend/tests/unit/test_memory_service.py)（`update_item` 保留字段/只改标签/不存在返回 None）
+
+### 新增 / 变更（2026-12-24）
+
+- **📝 员工详情与系统提示词**：新增 `GET/PATCH/DELETE /api/v1/employees/{id}`（[app/api/employees.py](backend/app/api/employees.py)、[app/services/employees.py](backend/app/services/employees.py)）——自建数字员工可编辑名称/职责/头像/**系统提示词**与**快捷问题**，定制化员工（legal）只读不可删；新建员工不再自动拼接人设（`system_prompt` 由用户在详情页手动维护，空则走 `employees/nova.py` 默认通用人设）；迁移 [0009_clear_auto_system_prompt.py](backend/shared/models/migrations/0009_clear_auto_system_prompt.py) 清理历史自动生成的提示词。前端新增 [EmployeeDetail.vue](frontend/src/views/EmployeeDetail.vue)（基础信息 / 快捷问题 / 系统提示词卡片 + 字符计数/清空 + 脏状态保存条），路由 `/employees/:employeeId`
+- **💬 空态快捷问题**：`PlatformEmployee.quick_prompts`（[shared/models/employee.py](backend/shared/models/employee.py)，迁移 [0010_add_quick_prompts.py](backend/shared/models/migrations/0010_add_quick_prompts.py)）；`update_employee` 归一化校验（去空白/去重/最多 6 条/单条 60 字，越界 400）；工作台空态按配置渲染快捷问题卡片，未配置不展示
+- **🧾 操作审计**：新增 `AuditLog` 模型（迁移 [0008_add_audit_log.py](backend/shared/models/migrations/0008_add_audit_log.py)）与 [app/services/audit.py](backend/app/services/audit.py)；删除员工（`employee.delete`，含删除会话/消息数/技能快照）与删除会话（`session.delete`）在同一事务内留痕
+- **🗑️ 删除员工级联清理**：`delete_employee` 事务内删除员工 + 归属会话 + 消息；事务外 best-effort 清理员工记忆（`shared/memory/service.py` 新增 `delete_all_items` / `delete_employee_memories`，失败不阻断删除）；`resolve_employee` 对未知 `employee_id` 回落 `legal` 并记日志
+- **🖥️ 工作台重构**（[AgentWorkspace.vue](frontend/src/views/AgentWorkspace.vue)）：左栏品牌 + 全宽「新对话」按钮 → 员工区（单行头像+名称、置顶优先且不再按最近对话重排、`⋯` 菜单：员工详情/置顶/删除、`+` 新建、员工库入口）→ 当前员工会话区（今天/昨天/近 7 天/更早分组、搜索、悬停删除、空态文案）；顶部栏显示员工信息与当前会话标题；空态重做（64px 头像、Hermes 底座徽标、快捷问题卡片、未配置时提示去员工详情配置）；点击当前员工回到新会话；记忆导航图标修正
+- **🕸️ GraphClaw 自动化视图重做**（[GraphClaw.vue](frontend/src/views/GraphClaw.vue)）：「定时任务」统一更名为「自动化」（侧栏导航、页面标题/按钮/空态/表单、技能连接器描述、Workbench 旧视图同步）；工具栏（全部/运行中/已暂停/上次失败 tab 带计数 + 搜索）+ 双列卡片网格（启停开关、结果配色）+ 新建自动化表单卡片 + 空态；技能连接器视图保持不变
+- **🕘 自动化执行历史**：新增 `GraphClawTaskRun` 模型 + 迁移 [0011_add_graphclaw_task_runs.py](backend/shared/models/migrations/0011_add_graphclaw_task_runs.py)（`status`/`source`/`summary`/`duration_ms`/`executed_at`，按任务级联删除）；新增 `GET /api/v1/graphclaw/tasks/{id}/history`（[app/api/graphclaw.py](backend/app/api/graphclaw.py)，按执行时间倒序最多 50 条）；首启 seed 为 3 条示例自动化回填历史（[app/services/graphclaw.py](backend/app/services/graphclaw.py)）；前端卡片底部「历史」按钮懒加载并展开面板展示成功/失败、执行时间、耗时与摘要（[frontend/src/api/graphclaw.js](frontend/src/api/graphclaw.js)）；API 测试新增历史用例（95 passed）
+- **🎨 细节**：[ChatInput.vue](frontend/src/components/chat/ChatInput.vue) 圆角卡片 + 聚焦环 + 发送按钮态；[ChatMessage.vue](frontend/src/components/chat/ChatMessage.vue) / [MemoryManage.vue](frontend/src/views/MemoryManage.vue) / [EmployeeLibrary.vue](frontend/src/views/EmployeeLibrary.vue) / [EmployeeCreateModal.vue](frontend/src/components/EmployeeCreateModal.vue) 样式与交互同步；新增头像预设资源 `frontend/public/avatars/` + `constants/avatars.js`
+- **📚 架构与文档对齐当前实现**：[ARCHITECTURE.md](ARCHITECTURE.md) 按 2026-12-24 代码现状重写（实际目录、接口契约、数据归属、迁移 0001~0010、依赖边界现状核对表、ADRs 增补 ADR-7 员工模型 / ADR-8 审计、第 7 节 6 项边界迁移明确标注待实现）；[PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md) 进度速览/前端快照/状态归属同步；[CLAUDE.md](CLAUDE.md)、[README.md](README.md)、[backend/README.md](backend/README.md)、[frontend/README.md](frontend/README.md) 从旧 `legal_mind` 布局更新为当前双运行时平台结构与 API 列表
+- **🖱️ 修复工作台子视图无法纵向滚动**：`.aw-main` 为 `overflow: hidden` 的固定高度布局，嵌套在其中的 GraphClaw/员工库/员工详情/记忆等子视图内容超出时被裁切（自动化卡片多或历史记录多时看不到下方内容）——[AgentWorkspace.vue](frontend/src/views/AgentWorkspace.vue) 为 `<router-view>` 增加 `.aw-route` 独立滚动容器（`flex:1 + min-height:0 + overflow-y:auto`）；同时移除 [GraphClaw.vue](frontend/src/views/GraphClaw.vue) 历史列表的内层 `max-height/overflow` 嵌套滚动，统一由页面外层单一滚动容器处理，卡片/历史再多也能连续下滑
+- **🔧 配置示例清理**：`.env.example` 移除重复且过时的 `RAG_TOP_K` / `RAG_SCORE_THRESHOLD=0.7` 块（当前默认阈值 `0.05`）
+
 ### 新增（2026-12-01）
 
 - **🏢 Hermsgx 数字员工平台（前端产品形态升级）**：主页重塑为任务式工作台（[Workbench.vue](frontend/src/views/Workbench.vue)，Trae Agent 双栏交互）——每个对话=独立任务（自选大模型/MCP，首条消息创建任务并锁定配置），左侧任务列表+「员工名册」入口，工作流卡片映射 LangGraph stage 事件（mock）；新增**员工名册页 `/agents`**（[Employees.vue](frontend/src/views/Employees.vue)）——代码编排固定员工卡片：LangGraph 流程节点链可视化（pill 节点+SVG 箭头+↺回环）、技术栈徽标、整卡点击跳转专属工作台；新增 **GraphClaw 页 `/graphclaw`**（[GraphClaw.vue](frontend/src/views/GraphClaw.vue)）——通用编排 Agent 的定时任务+技能装配（mock，TODO-BE 标注接口约定）；[App.vue](frontend/src/App.vue) 四态路由上下文（workbench/roster/graphclaw/legal）驱动顶栏标签/菜单/返回入口。后端接入点：`/api/v1/graphclaw/tasks`、`/api/v1/graphclaw/skills`

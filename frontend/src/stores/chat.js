@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getSessions, getMessages, deleteSession, streamSendMessage, streamResumeMessage, checkPending, streamContinueMessage } from '../api/chat'
+import { getSessions, getMessages, deleteSession, updateSession, streamSendMessage, streamResumeMessage, checkPending, streamContinueMessage } from '../api/chat'
 
 export const useChatStore = defineStore('chat', () => {
   const sessions = ref([])
@@ -87,6 +87,25 @@ export const useChatStore = defineStore('chat', () => {
     } catch {
       // 静默处理
     }
+  }
+
+  /** 更新本地两份会话列表里的同一条记录（重命名 / 置顶后同步） */
+  function _patchSession(updated) {
+    const apply = (s) => (s.session_id === updated.session_id ? { ...s, ...updated } : s)
+    sessions.value = sessions.value.map(apply)
+    allSessions.value = allSessions.value.map(apply)
+  }
+
+  async function renameSession(sessionId, title) {
+    const updated = await updateSession(sessionId, { title })
+    _patchSession(updated)
+    return updated
+  }
+
+  async function setSessionPinned(sessionId, pinned) {
+    const updated = await updateSession(sessionId, { pinned })
+    _patchSession(updated)
+    return updated
   }
 
   /**
@@ -301,6 +320,8 @@ export const useChatStore = defineStore('chat', () => {
     switchEmployee,
     newSession,
     removeSession,
+    renameSession,
+    setSessionPinned,
     sendMessage,
     resumeInterrupt,
     continueGeneration,

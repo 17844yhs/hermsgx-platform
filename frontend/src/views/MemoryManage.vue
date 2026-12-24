@@ -8,15 +8,19 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useChatStore } from '../stores/chat'
 import { getDigitalEmployees } from '../api/employees'
 import { getSessions } from '../api/chat'
+import { avatarSrc, LEGAL_AVATAR } from '../constants/avatars'
 import {
   listEmployeeMemoryGroups,
   addEmployeeMemory,
+  updateEmployeeMemory,
   deleteEmployeeMemory,
   listTenantMemories,
   addTenantMemory,
+  updateTenantMemory,
   deleteTenantMemory,
   getShortTermMemory,
 } from '../api/memory'
+import AppIcon from '../components/AppIcon.vue'
 
 const chat = useChatStore()
 
@@ -39,6 +43,84 @@ const draftTag = ref('背景')
 const saving = ref(false)
 const EMP_TAGS = ['背景', '偏好', '案件']
 
+// 搜索 + 标签筛选（对齐 ChatGPT Memory / Claude Projects 的记忆管理）
+const empKeyword = ref('')
+const empTagFilter = ref('')
+
+function hitItem(item, keyword, tag) {
+  if (tag && item.tag !== tag) return false
+  const q = keyword.trim().toLowerCase()
+  if (!q) return true
+  return `${item.content || ''} ${item.tag || ''}`.toLowerCase().includes(q)
+}
+
+const empFiltering = computed(() => !!(empKeyword.value.trim() || empTagFilter.value))
+
+const filteredGroups = computed(() =>
+  groups.value
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => hitItem(i, empKeyword.value, empTagFilter.value)),
+    }))
+    .filter((g) => (empFiltering.value ? g.items.length > 0 : true))
+)
+
+function empCount(employeeId) {
+  return groups.value.find((g) => g.employee_id === employeeId)?.items.length || 0
+}
+
+function resetEmpFilters() {
+  empKeyword.value = ''
+  empTagFilter.value = ''
+}
+
+// ── 编辑记忆（员工记忆 / 租户记忆共用一套编辑态）──
+const editing = ref(null) // { scope: 'emp' | 'tenant', employeeId, key }
+const editContent = ref('')
+const editTag = ref('背景')
+const editSaving = ref(false)
+
+function isEditing(scope, employeeId, key) {
+  const e = editing.value
+  if (!e || e.scope !== scope || e.key !== key) return false
+  return scope === 'tenant' || e.employeeId === employeeId
+}
+
+function startEdit(scope, employeeId, item) {
+  editing.value = { scope, employeeId, key: item.key }
+  editContent.value = item.content || ''
+  editTag.value = item.tag || (scope === 'tenant' ? TENANT_TAGS[0] : EMP_TAGS[0])
+  error.value = ''
+}
+
+function cancelEdit() {
+  editing.value = null
+  editContent.value = ''
+}
+
+async function saveEdit() {
+  const cur = editing.value
+  const content = editContent.value.trim()
+  if (!cur || !content || editSaving.value) return
+  editSaving.value = true
+  error.value = ''
+  try {
+    if (cur.scope === 'emp') {
+      const updated = await updateEmployeeMemory(cur.employeeId, cur.key, { content, tag: editTag.value })
+      const g = groups.value.find((x) => x.employee_id === cur.employeeId)
+      if (g) g.items = g.items.map((i) => (i.key === cur.key ? { ...i, ...updated } : i))
+    } else {
+      const updated = await updateTenantMemory(cur.key, { content, tag: editTag.value })
+      tenantItems.value = tenantItems.value.map((i) => (i.key === cur.key ? { ...i, ...updated } : i))
+    }
+    editing.value = null
+  } catch (e) {
+    error.value = e.app_message || e.response?.data?.detail || '保存失败，请重试'
+  } finally {
+    editSaving.value = false
+  }
+}
+
 // ── 租户记忆 ──
 const tenantItems = ref([])
 const tenantLoading = ref(false)
@@ -46,6 +128,16 @@ const tenantContent = ref('')
 const tenantTag = ref('通用')
 const tenantSubmitting = ref(false)
 const TENANT_TAGS = ['通用', '身份', '偏好']
+const tenantKeyword = ref('')
+const tenantTagFilter = ref('')
+const tenantFiltering = computed(() => !!(tenantKeyword.value.trim() || tenantTagFilter.value))
+const filteredTenant = computed(() =>
+  tenantItems.value.filter((i) => hitItem(i, tenantKeyword.value, tenantTagFilter.value))
+)
+function resetTenantFilters() {
+  tenantKeyword.value = ''
+  tenantTagFilter.value = ''
+}
 
 // ── 短期记忆 ──
 const sessions = ref([])
@@ -64,7 +156,13 @@ const tabs = computed(() => [
 ])
 
 function nameOf(id) {
+  if (id === 'legal') return '法律员工'
   return employees.value.find((e) => e.id === id)?.name || id
+}
+
+function emojiOf(id) {
+  if (id === 'legal') return LEGAL_AVATAR
+  return employees.value.find((e) => e.id === id)?.emoji || ''
 }
 
 async function loadEmployeeMemories() {
@@ -113,6 +211,7 @@ async function removeEmployeeMemory(employeeId, key) {
   error.value = ''
   try {
     await deleteEmployeeMemory(employeeId, key)
+    if (editing.value?.scope === 'emp' && editing.value?.key === key) cancelEdit()
     await refreshGroup(employeeId)
   } catch (e) {
     error.value = e.app_message || '删除失败'
@@ -151,6 +250,7 @@ async function submitTenant() {
 async function removeTenant(key) {
   try {
     await deleteTenantMemory(key)
+    if (editing.value?.scope === 'tenant' && editing.value?.key === key) cancelEdit()
     await loadTenant()
   } catch (e) {
     error.value = e.app_message || '删除失败'
@@ -235,19 +335,44 @@ onMounted(async () => {
     <!-- ── 员工记忆 ── -->
     <section v-if="tab === TAB_EMP" class="mc-panel">
       <p class="mc-note">
-        每个员工只记得你告诉它的那部分——不同员工的记忆互不可见。
+        每个员工只记得你告诉它的那部分——不同员工的记忆互不可见。记忆由你手动维护，对话时按员工自动注入。
       </p>
+
+      <div class="mc-filters">
+        <div class="mc-search">
+          <AppIcon name="search" :size="13" />
+          <input v-model="empKeyword" placeholder="搜索记忆内容或标签…" autocomplete="off" />
+          <button v-if="empKeyword" type="button" class="mc-search-clear" title="清空" @click="empKeyword = ''">
+            <AppIcon name="x" :size="11" />
+          </button>
+        </div>
+        <div class="mc-tag-filters">
+          <button type="button" class="mc-filter-chip" :class="{ on: !empTagFilter }" @click="empTagFilter = ''">全部</button>
+          <button
+            v-for="t in EMP_TAGS"
+            :key="t"
+            type="button"
+            class="mc-filter-chip"
+            :class="{ on: empTagFilter === t }"
+            @click="empTagFilter = empTagFilter === t ? '' : t"
+          >{{ t }}</button>
+        </div>
+      </div>
 
       <p v-if="empLoading" class="mc-empty">加载中…</p>
       <div v-else class="mc-groups">
-        <article v-for="g in groups" :key="g.employee_id" class="mc-group">
+        <article v-for="g in filteredGroups" :key="g.employee_id" class="mc-group">
           <header class="mc-group-head">
-            <span class="mc-group-avatar" :class="{ 'mc-group-avatar-legal': g.employee_id === 'legal' }">
-              {{ (nameOf(g.employee_id) || '?').slice(0, 1) }}
+            <span
+              class="mc-group-avatar"
+              :class="{ 'mc-group-avatar-legal': g.employee_id === 'legal', 'mc-group-avatar-img': !!avatarSrc(emojiOf(g.employee_id)) }"
+            >
+              <img v-if="avatarSrc(emojiOf(g.employee_id))" :src="avatarSrc(emojiOf(g.employee_id))" alt="" />
+              <template v-else>{{ emojiOf(g.employee_id) || (nameOf(g.employee_id) || '?').slice(0, 1) }}</template>
             </span>
             <div class="mc-group-meta">
               <b class="mc-group-name">{{ nameOf(g.employee_id) }}</b>
-              <span class="mc-group-count">{{ g.items.length }} 条记忆</span>
+              <span class="mc-group-count">{{ empCount(g.employee_id) }} / {{ MAX_COUNT }} 条记忆</span>
             </div>
             <button
               class="mc-group-add"
@@ -258,18 +383,54 @@ onMounted(async () => {
           </header>
 
           <ul v-if="g.items.length" class="mc-list">
-            <li v-for="item in g.items" :key="item.key" class="mc-item">
-              <div class="mc-item-main">
-                <span class="mc-item-tag">{{ item.tag }}</span>
-                <p class="mc-item-text">{{ item.content }}</p>
+            <li
+              v-for="item in g.items"
+              :key="item.key"
+              class="mc-item"
+              :class="{ 'mc-item-editing': isEditing('emp', g.employee_id, item.key) }"
+            >
+              <div v-if="isEditing('emp', g.employee_id, item.key)" class="mc-edit">
+                <div class="mc-tags">
+                  <button
+                    v-for="t in EMP_TAGS"
+                    :key="t"
+                    type="button"
+                    class="mc-tag"
+                    :class="{ 'mc-tag-on': editTag === t }"
+                    @click="editTag = t"
+                  >{{ t }}</button>
+                </div>
+                <textarea v-model="editContent" rows="2" maxlength="500" class="mc-input"></textarea>
+                <div class="mc-form-foot">
+                  <span class="mc-count">{{ editContent.length }}/500</span>
+                  <div class="mc-edit-acts">
+                    <button type="button" class="mc-cancel" :disabled="editSaving" @click="cancelEdit">取消</button>
+                    <button
+                      type="button"
+                      class="mc-add"
+                      :disabled="editSaving || !editContent.trim()"
+                      @click="saveEdit"
+                    >{{ editSaving ? '保存中…' : '保存' }}</button>
+                  </div>
+                </div>
               </div>
-              <div class="mc-item-side">
-                <span class="mc-item-meta">{{ day(item.created_at) }}</span>
-                <button class="mc-del" @click="removeEmployeeMemory(g.employee_id, item.key)">删除</button>
-              </div>
+              <template v-else>
+                <div class="mc-item-main">
+                  <span class="mc-item-tag">{{ item.tag }}</span>
+                  <p class="mc-item-text">{{ item.content }}</p>
+                </div>
+                <div class="mc-item-side">
+                  <span class="mc-item-meta">{{ day(item.created_at) }}</span>
+                  <div class="mc-item-acts">
+                    <button type="button" class="mc-edit-btn" @click="startEdit('emp', g.employee_id, item)">编辑</button>
+                    <button type="button" class="mc-del" @click="removeEmployeeMemory(g.employee_id, item.key)">删除</button>
+                  </div>
+                </div>
+              </template>
             </li>
           </ul>
-          <p v-else class="mc-empty mc-empty-inline">这个员工还没有记住关于你的事。</p>
+          <p v-else-if="!empFiltering" class="mc-empty mc-empty-inline">这个员工还没有记住关于你的事。</p>
+          <p v-else class="mc-empty mc-empty-inline">当前筛选条件下没有匹配的记忆。</p>
 
           <div v-if="addingFor === g.employee_id" class="mc-add-row">
             <div class="mc-tags">
@@ -292,13 +453,18 @@ onMounted(async () => {
               <span class="mc-count">{{ draft.length }}/500</span>
               <button
                 class="mc-add"
-                :disabled="saving || !draft.trim() || g.items.length >= MAX_COUNT"
+                :disabled="saving || !draft.trim() || empCount(g.employee_id) >= MAX_COUNT"
                 @click="saveEmployeeMemory(g)"
               >{{ saving ? '保存中…' : '保存' }}</button>
             </div>
           </div>
         </article>
       </div>
+      <p v-if="!empLoading && !groups.length" class="mc-empty">还没有数字员工，去工作台新建一个后再来配置记忆。</p>
+      <p v-if="!empLoading && empFiltering && !filteredGroups.length && groups.length" class="mc-empty">
+        没有匹配当前条件的记忆。
+        <button type="button" class="mc-reset" @click="resetEmpFilters">清除筛选</button>
+      </p>
     </section>
 
     <!-- ── 短期记忆 ── -->
@@ -312,7 +478,7 @@ onMounted(async () => {
         <select id="mc-session" v-model="sessionId" class="mc-select">
           <option v-if="!sessions.length" :value="null">最近一个会话</option>
           <option v-for="s in sessions" :key="s.session_id" :value="s.session_id">
-            {{ s.title }}
+            {{ nameOf(s.employee_id) }} · {{ s.title }}
           </option>
         </select>
       </div>
@@ -355,6 +521,27 @@ onMounted(async () => {
         当前登录账号的记忆，跨员工共享——身份、称呼、常用口径这类不必反复交代的事写在这里。
       </p>
 
+      <div class="mc-filters">
+        <div class="mc-search">
+          <AppIcon name="search" :size="13" />
+          <input v-model="tenantKeyword" placeholder="搜索租户记忆…" autocomplete="off" />
+          <button v-if="tenantKeyword" type="button" class="mc-search-clear" title="清空" @click="tenantKeyword = ''">
+            <AppIcon name="x" :size="11" />
+          </button>
+        </div>
+        <div class="mc-tag-filters">
+          <button type="button" class="mc-filter-chip" :class="{ on: !tenantTagFilter }" @click="tenantTagFilter = ''">全部</button>
+          <button
+            v-for="t in TENANT_TAGS"
+            :key="t"
+            type="button"
+            class="mc-filter-chip"
+            :class="{ on: tenantTagFilter === t }"
+            @click="tenantTagFilter = tenantTagFilter === t ? '' : t"
+          >{{ t }}</button>
+        </div>
+      </div>
+
       <div class="mc-form">
         <div class="mc-tags">
           <button
@@ -373,7 +560,7 @@ onMounted(async () => {
           class="mc-input"
         ></textarea>
         <div class="mc-form-foot">
-          <span class="mc-count">{{ tenantContent.length }}/500</span>
+          <span class="mc-count">{{ tenantContent.length }}/500 · 已存 {{ tenantItems.length }}/{{ MAX_COUNT }}</span>
           <button
             class="mc-add"
             :disabled="tenantSubmitting || !tenantContent.trim() || tenantItems.length >= MAX_COUNT"
@@ -384,16 +571,55 @@ onMounted(async () => {
 
       <p v-if="tenantLoading" class="mc-empty">加载中…</p>
       <p v-else-if="!tenantItems.length" class="mc-empty">账号还没有租户记忆。</p>
+      <p v-else-if="tenantFiltering && !filteredTenant.length" class="mc-empty">
+        没有匹配当前条件的记忆。
+        <button type="button" class="mc-reset" @click="resetTenantFilters">清除筛选</button>
+      </p>
       <ul v-else class="mc-list">
-        <li v-for="item in tenantItems" :key="item.key" class="mc-item">
-          <div class="mc-item-main">
-            <span class="mc-item-tag">{{ item.tag }}</span>
-            <p class="mc-item-text">{{ item.content }}</p>
+        <li
+          v-for="item in filteredTenant"
+          :key="item.key"
+          class="mc-item"
+          :class="{ 'mc-item-editing': isEditing('tenant', null, item.key) }"
+        >
+          <div v-if="isEditing('tenant', null, item.key)" class="mc-edit">
+            <div class="mc-tags">
+              <button
+                v-for="t in TENANT_TAGS"
+                :key="t"
+                type="button"
+                class="mc-tag"
+                :class="{ 'mc-tag-on': editTag === t }"
+                @click="editTag = t"
+              >{{ t }}</button>
+            </div>
+            <textarea v-model="editContent" rows="2" maxlength="500" class="mc-input"></textarea>
+            <div class="mc-form-foot">
+              <span class="mc-count">{{ editContent.length }}/500</span>
+              <div class="mc-edit-acts">
+                <button type="button" class="mc-cancel" :disabled="editSaving" @click="cancelEdit">取消</button>
+                <button
+                  type="button"
+                  class="mc-add"
+                  :disabled="editSaving || !editContent.trim()"
+                  @click="saveEdit"
+                >{{ editSaving ? '保存中…' : '保存' }}</button>
+              </div>
+            </div>
           </div>
-          <div class="mc-item-side">
-            <span class="mc-item-meta">{{ item.created_by || '成员' }} · {{ day(item.created_at) }}</span>
-            <button class="mc-del" @click="removeTenant(item.key)">删除</button>
-          </div>
+          <template v-else>
+            <div class="mc-item-main">
+              <span class="mc-item-tag">{{ item.tag }}</span>
+              <p class="mc-item-text">{{ item.content }}</p>
+            </div>
+            <div class="mc-item-side">
+              <span class="mc-item-meta">{{ item.created_by || '成员' }} · {{ day(item.created_at) }}<em v-if="item.updated_at" title="编辑过"> · 已编辑</em></span>
+              <div class="mc-item-acts">
+                <button type="button" class="mc-edit-btn" @click="startEdit('tenant', null, item)">编辑</button>
+                <button type="button" class="mc-del" @click="removeTenant(item.key)">删除</button>
+              </div>
+            </div>
+          </template>
         </li>
       </ul>
       <p v-if="tenantItems.length >= MAX_COUNT" class="mc-empty">
@@ -502,8 +728,15 @@ onMounted(async () => {
   display: flex; align-items: center; justify-content: center;
   color: #fff; font-size: 12px; font-weight: 600;
   background: linear-gradient(135deg, #97a0cf, #5b6494);
+  overflow: hidden;
+}
+.mc-group-avatar.mc-group-avatar-img { background: none; }
+.mc-group-avatar img {
+  width: 100%; height: 100%; border-radius: 50%;
+  object-fit: cover; display: block;
 }
 .mc-group-avatar-legal { background: var(--brand-grad); }
+.mc-group-avatar-legal.mc-group-avatar-img { background: none; }
 .mc-group-meta {
   display: flex; align-items: baseline; gap: 8px;
   flex: 1; min-width: 0;
@@ -723,6 +956,82 @@ onMounted(async () => {
   cursor: pointer;
 }
 .mc-add:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ── 搜索 + 标签筛选 ── */
+.mc-filters {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+  margin-bottom: 14px;
+}
+.mc-search {
+  display: flex; align-items: center; gap: 7px;
+  flex: 1; min-width: 200px; max-width: 320px;
+  height: 34px; padding: 0 10px;
+  border: 1px solid var(--border-strong); border-radius: 9px;
+  background: var(--bg-secondary); color: var(--text-muted);
+  transition: border-color .12s, box-shadow .12s, background-color .12s;
+}
+.mc-search:focus-within {
+  border-color: var(--primary-light); background: var(--bg);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.mc-search input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  color: var(--text); font-size: 12.5px; font-family: inherit;
+}
+.mc-search input::placeholder { color: var(--text-muted); }
+.mc-search-clear {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px; border: none; border-radius: 4px;
+  background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.mc-search-clear:hover { color: var(--text); background: var(--bg-tertiary); }
+.mc-tag-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+.mc-filter-chip {
+  height: 26px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--bg); color: var(--text-secondary);
+  font-size: 11.5px; font-family: inherit; cursor: pointer;
+  transition: color .12s, border-color .12s, background-color .12s;
+}
+.mc-filter-chip:hover { color: var(--text); border-color: var(--border-strong); }
+.mc-filter-chip.on {
+  color: var(--nav-active); border-color: var(--primary-light);
+  background: var(--accent-soft); font-weight: 600;
+}
+.mc-reset {
+  margin-left: 8px; border: none; background: none; padding: 0;
+  color: var(--nav-active); font-size: 12.5px; font-family: inherit;
+  cursor: pointer; text-decoration: underline;
+}
+
+/* ── 条目编辑态 ── */
+.mc-item-editing {
+  display: block;
+  padding: 10px;
+  border-color: var(--primary-light);
+  background: var(--bg);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.mc-edit { display: flex; flex-direction: column; gap: 2px; }
+.mc-edit .mc-tags { margin-bottom: 6px; }
+.mc-edit-acts { display: flex; align-items: center; gap: 8px; }
+.mc-cancel {
+  padding: 5px 12px;
+  border: 1px solid var(--border-strong); border-radius: 7px;
+  background: var(--bg); color: var(--text-secondary);
+  font-size: 12.5px; font-family: inherit; cursor: pointer;
+}
+.mc-cancel:hover:not(:disabled) { color: var(--text); border-color: var(--text-muted); }
+.mc-cancel:disabled { opacity: .5; cursor: not-allowed; }
+.mc-item-acts { display: flex; align-items: center; gap: 8px; }
+.mc-edit-btn {
+  border: none; background: none; padding: 0;
+  font-size: 11.5px; font-family: inherit;
+  color: var(--text-muted); cursor: pointer;
+}
+.mc-edit-btn:hover { color: var(--nav-active); }
+.mc-item-meta em { font-style: normal; color: var(--text-muted); opacity: .8; }
 
 @media (max-width: 640px) {
   .mc-page { padding: 20px 16px 32px; }

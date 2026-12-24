@@ -17,6 +17,10 @@ export const listEmployeeMemories = (employeeId) =>
 export const addEmployeeMemory = (employeeId, content, tag) =>
   client.post(`/memory/employee/${employeeId}`, { content, tag })
 
+/** 编辑某个员工的一条记忆 PATCH /api/v1/memory/employee/{employeeId}/{key} */
+export const updateEmployeeMemory = async (employeeId, key, patch) =>
+  (await client.patch(`/memory/employee/${employeeId}/${key}`, patch)).data
+
 export const deleteEmployeeMemory = (employeeId, key) =>
   client.delete(`/memory/employee/${employeeId}/${key}`)
 
@@ -24,6 +28,10 @@ export const deleteEmployeeMemory = (employeeId, key) =>
 export const listTenantMemories = () => client.get('/memory/tenant')
 
 export const addTenantMemory = (content, tag) => client.post('/memory/tenant', { content, tag })
+
+/** 编辑一条租户记忆 PATCH /api/v1/memory/tenant/{key} */
+export const updateTenantMemory = async (key, patch) =>
+  (await client.patch(`/memory/tenant/${key}`, patch)).data
 
 export const deleteTenantMemory = (key) => client.delete(`/memory/tenant/${key}`)
 

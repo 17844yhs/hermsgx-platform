@@ -11,7 +11,9 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from tortoise import Tortoise
+from tortoise.transactions import in_transaction
 
+from app.services.audit import record_audit
 from app.services.chat import (
     ensure_session,
     get_owned_session,
@@ -52,6 +54,12 @@ class ResumeRequest(BaseModel):
 class ContinueRequest(BaseModel):
     """崩溃/断线恢复：从 checkpoint 续跑 pending 节点（无需新输入）"""
     session_id: str
+
+
+class SessionUpdate(BaseModel):
+    """会话重命名 / 置顶（title 传空串表示恢复自动标题）"""
+    title: Optional[str] = Field(default=None, max_length=100)
+    pinned: Optional[bool] = None
 
 
 class ChatResponse(BaseModel):
@@ -188,7 +196,7 @@ async def list_sessions(
     qs = ChatSession.filter(user=user)
     if employee_id:
         qs = qs.filter(employee_id=employee_id)
-    sessions = await qs.order_by("-created_at").limit(50)
+    sessions = await qs.order_by("-pinned", "-created_at").limit(50)
     session_ids = [s.id for s in sessions]
     first_rows = await Tortoise.get_connection("default").execute_query_dict(
         "SELECT DISTINCT ON (chat_session_id) chat_session_id, content "
@@ -200,13 +208,43 @@ async def list_sessions(
     result = []
     for s in sessions:
         first_content = first_map.get(s.id)
+        custom_title = (s.title or "").strip()
         result.append({
             "session_id": s.session_id,
-            "title": first_content[:30] if first_content else "新对话",
+            "title": custom_title or (first_content[:30] if first_content else "新对话"),
+            "custom_title": custom_title,
             "employee_id": s.employee_id,
+            "pinned": bool(s.pinned),
             "created_at": s.created_at.isoformat() if s.created_at else None,
         })
     return {"sessions": result}
+
+
+@router.patch("/sessions/{session_id}")
+async def update_session(
+    session_id: str, payload: SessionUpdate, user: User = Depends(get_current_user)
+):
+    """重命名或置顶会话（只允许改自己的会话）。"""
+    session = await get_owned_session(session_id, user)
+    fields: list[str] = []
+    if payload.title is not None:
+        session.title = payload.title.strip()[:100]
+        fields.append("title")
+    if payload.pinned is not None:
+        session.pinned = payload.pinned
+        fields.append("pinned")
+    if fields:
+        await session.save(update_fields=fields)
+    first = await ChatMessageRecord.filter(chat_session_id=session.id).order_by("created_at").first()
+    custom_title = (session.title or "").strip()
+    return {
+        "session_id": session.session_id,
+        "title": custom_title or (first.content[:30] if first else "新对话"),
+        "custom_title": custom_title,
+        "employee_id": session.employee_id,
+        "pinned": bool(session.pinned),
+        "created_at": session.created_at.isoformat() if session.created_at else None,
+    }
 
 
 @router.get("/sessions/{session_id}/messages")
@@ -224,5 +262,20 @@ async def get_session_messages(session_id: str, user: User = Depends(get_current
 @router.delete("/sessions/{session_id}")
 async def delete_session(session_id: str, user: User = Depends(get_current_user)):
     session = await get_owned_session(session_id, user)
-    await session.delete()
+    session_pk = session.id
+    employee_id = session.employee_id
+    first = await ChatMessageRecord.filter(chat_session_id=session_pk).order_by("created_at").first()
+    title = first.content[:30] if first else "新对话"
+    async with in_transaction():
+        message_count = await ChatMessageRecord.filter(chat_session_id=session_pk).count()
+        await ChatMessageRecord.filter(chat_session_id=session_pk).delete()
+        await session.delete()
+        await record_audit(
+            user,
+            action="session.delete",
+            target_type="session",
+            target_id=session_id,
+            target_name=title,
+            detail={"employee_id": employee_id, "deleted_messages": message_count},
+        )
     return {"message": "Session deleted"}

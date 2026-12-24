@@ -36,13 +36,12 @@ watch(() => route.fullPath, () => { mobileMenuOpen.value = false })
       <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <router-link to="/legal" class="flex items-center gap-2 no-underline font-semibold text-lg" :style="{ color: 'var(--text)' }">
-            <span
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-serif"
-              :style="{
-                background: 'linear-gradient(135deg, var(--primary-light) 0%, var(--primary-dark) 100%)',
-                boxShadow: '0 1px 4px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.15)'
-              }"
-            >法</span>
+            <img
+              src="/avatars/legal.webp"
+              alt="法律员工"
+              class="w-8 h-8 rounded-full object-cover"
+              :style="{ boxShadow: '0 1px 4px rgba(0, 0, 0, 0.25)' }"
+            />
             <span class="font-serif hidden sm:inline">法律咨询助手</span>
             <span class="hidden sm:inline-block w-px h-5 mx-1" :style="{ backgroundColor: 'var(--accent)' }"></span>
             <span class="hidden sm:inline-block text-xs font-normal tracking-wider uppercase" :style="{ color: 'var(--accent)' }">AI Legal</span>
@@ -105,10 +104,12 @@ watch(() => route.fullPath, () => { mobileMenuOpen.value = false })
     >
       <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
         <router-link to="/" class="flex items-center gap-2 no-underline font-semibold text-lg" :style="{ color: 'var(--text)' }">
-          <span
-            class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold"
-            :style="{ background: 'var(--brand-grad)', boxShadow: '0 1px 4px rgba(67, 83, 232, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.2)' }"
-          >H</span>
+          <img
+            class="brand-badge-img w-8 h-8 rounded-lg"
+            src="/favicon.svg"
+            alt="Hermsgx 小狗"
+            :style="{ boxShadow: '0 1px 4px rgba(67, 83, 232, 0.35)' }"
+          />
           <span class="font-serif">Hermsgx</span>
         </router-link>
 

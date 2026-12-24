@@ -21,6 +21,12 @@ export async function deleteSession(sessionId) {
   return data
 }
 
+/** 重命名 / 置顶会话 PATCH /api/v1/chat/sessions/{id} */
+export async function updateSession(sessionId, patch) {
+  const { data } = await client.patch(`/chat/sessions/${sessionId}`, patch)
+  return data
+}
+
 /**
  * 解析 SSE 流，yield 结构化事件
  * 事件类型：{ content } | { sources } | { interrupt } | { error } | { done: true }

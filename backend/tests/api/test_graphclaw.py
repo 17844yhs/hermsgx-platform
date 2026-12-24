@@ -1,7 +1,7 @@
-"""GraphClaw API 集成测试（黑盒）：认证闸门 + skills/tasks CRUD + 非法 UUID。
+"""GraphClaw API 集成测试（黑盒）：认证闸门 + skills/tasks/自动化历史 CRUD + 非法 UUID。
 
 每个测试由 client 夹具重建 legal_db_test，lifespan 里的 seed 会写入
-8 条技能连接器 + 3 条定时任务，因此可以直接断言默认数据。
+8 条技能连接器 + 3 条自动化任务 + 示例执行历史，因此可以直接断言默认数据。
 """
 import uuid
 
@@ -99,6 +99,53 @@ async def test_tasks_seeded_and_crud(client, auth_headers):
     assert deleted.status_code == 200
     listed = await client.get("/api/v1/graphclaw/tasks", headers=auth_headers)
     assert listed.json()["total"] == 3
+
+
+async def test_task_history(client, auth_headers):
+    tasks = (await client.get("/api/v1/graphclaw/tasks", headers=auth_headers)).json()["tasks"]
+    daily = next(t for t in tasks if t["name"] == "每日法规快报")
+
+    resp = await client.get(
+        f"/api/v1/graphclaw/tasks/{daily['id']}/history", headers=auth_headers
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["total"] >= 1
+    first = body["history"][0]
+    assert first["task_id"] == daily["id"]
+    assert first["status"] in {"success", "failed"}
+    assert first["summary"]
+    assert first["executed_at"]
+    # 按执行时间倒序（最新在前）
+    times = [r["executed_at"] for r in body["history"]]
+    assert times == sorted(times, reverse=True)
+
+    # 新建自动化默认没有历史记录
+    created = await client.post(
+        "/api/v1/graphclaw/tasks",
+        headers=auth_headers,
+        json={"name": "无历史任务", "instruction": "输出 hello", "schedule": "每小时"},
+    )
+    new_task = created.json()
+    empty = await client.get(
+        f"/api/v1/graphclaw/tasks/{new_task['id']}/history", headers=auth_headers
+    )
+    assert empty.status_code == 200
+    assert empty.json() == {"history": [], "total": 0}
+
+    # 删除自动化后历史入口不可访问（任务不存在 404）
+    await client.delete(f"/api/v1/graphclaw/tasks/{new_task['id']}", headers=auth_headers)
+    gone = await client.get(
+        f"/api/v1/graphclaw/tasks/{new_task['id']}/history", headers=auth_headers
+    )
+    assert gone.status_code == 404
+
+    bad = uuid.uuid4().hex + "-not-a-uuid"
+    bad_resp = await client.get(
+        f"/api/v1/graphclaw/tasks/{bad}/history", headers=auth_headers
+    )
+    assert bad_resp.status_code == 404
+    assert bad_resp.json()["code"] == "GRAPHCLAW_001"
 
 
 async def test_invalid_uuid_returns_404(client, auth_headers):

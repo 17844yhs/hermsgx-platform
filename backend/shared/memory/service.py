@@ -43,6 +43,7 @@ def serialize(item) -> dict:
         "content": item.value.get("content", ""),
         "tag": item.value.get("tag", "背景"),
         "created_at": item.value.get("created_at", ""),
+        "updated_at": item.value.get("updated_at", ""),
         "created_by": item.value.get("created_by", ""),
     }
 
@@ -67,8 +68,46 @@ async def add_item(ns: tuple, content: str, tag: str, created_by: str = "") -> s
     return key
 
 
+async def update_item(
+    ns: tuple, key: str, *, content: str | None = None, tag: str | None = None
+) -> dict | None:
+    """编辑一条记忆（保留原 key / 创建时间 / 创建人）；不存在返回 None。"""
+    store = get_store()
+    item = await store.aget(ns, key)
+    if item is None:
+        return None
+    value = dict(item.value)
+    if content is not None:
+        value["content"] = content.strip()
+    if tag is not None:
+        value["tag"] = tag.strip() or value.get("tag", "背景")
+    value["updated_at"] = datetime.now(timezone.utc).isoformat()
+    await store.aput(ns, key, value)
+    return {
+        "key": key,
+        "content": value.get("content", ""),
+        "tag": value.get("tag", "背景"),
+        "created_at": value.get("created_at", ""),
+        "updated_at": value.get("updated_at", ""),
+        "created_by": value.get("created_by", ""),
+    }
+
+
 async def delete_item(ns: tuple, key: str) -> None:
     await get_store().adelete(ns, key)
+
+
+async def delete_all_items(ns: tuple) -> int:
+    """清空某个命名空间下的全部记忆（删除员工时用）。"""
+    store = get_store()
+    items = await store.asearch(ns, limit=settings.USER_MEMORY_MAX_COUNT)
+    for item in items:
+        await store.adelete(ns, item.key)
+    return len(items)
+
+
+async def delete_employee_memories(user_id: str | int, employee_id: str) -> int:
+    return await delete_all_items(employee_ns(user_id, employee_id))
 
 
 async def load_injected_memories(user_id: str | None, employee_id: str) -> list[dict]:

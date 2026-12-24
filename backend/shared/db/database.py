@@ -20,6 +20,7 @@ MODEL_MODULES = [
     "employees.legal.models.eval_dataset",
     "shared.models.graphclaw",
     "shared.models.employee",
+    "shared.models.audit",
 ]
 
 

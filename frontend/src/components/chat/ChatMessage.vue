@@ -1,15 +1,50 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { marked } from 'marked'
 
 import AppIcon from '../AppIcon.vue'
+import { avatarSrc } from '../../constants/avatars'
 
 const props = defineProps({
   message: { type: Object, required: true },
+  // 当前员工的头像值（@id 短码或自定义字符），用于 AI 消息头像
+  emoji: { type: String, default: '' },
 })
+
+const copied = ref(false)
+let copyTimer = null
+
+async function copyContent() {
+  const text = props.message.content || ''
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    // 非安全上下文 / 无剪贴板权限时回退到临时 textarea
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    try { document.execCommand('copy') } catch { /* 忽略 */ }
+    document.body.removeChild(ta)
+  }
+  copied.value = true
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => { copied.value = false }, 1500)
+}
+
+onBeforeUnmount(() => { if (copyTimer) clearTimeout(copyTimer) })
 
 const isUser = computed(() => props.message.role === 'user')
 const isAssistant = computed(() => props.message.role === 'assistant')
+// 动物头像短码 → 图片地址；自定义字符（非 @ 开头）→ 直接显示字符；都没有 → 天平图标
+const assistantImg = computed(() => avatarSrc(props.emoji))
+const assistantChar = computed(() => {
+  if (assistantImg.value) return ''
+  return props.emoji && !props.emoji.startsWith('@') ? props.emoji : ''
+})
 
 const renderedContent = computed(() => {
   if (!props.message.content) return ''
@@ -27,17 +62,21 @@ const riskStyle = computed(() => {
 
 <template>
   <div class="flex gap-3 px-4 py-5" :class="{ 'flex-row-reverse': isUser }">
-    <!-- 头像：用户=靛蓝圆标；AI=品牌渐变 + 白环天平 -->
+    <!-- 头像：用户=靛蓝圆标；AI=当前员工动物头像（无则用品牌渐变 + 天平） -->
     <div
-      class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-medium text-white"
+      class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-medium text-white overflow-hidden"
       :style="isUser
         ? { backgroundColor: 'var(--primary)' }
-        : {
-            background: 'var(--brand-grad)',
-            boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(30, 36, 64, 0.18)',
-          }"
+        : assistantImg || assistantChar
+          ? { background: 'var(--bg-tertiary)' }
+          : {
+              background: 'var(--brand-grad)',
+              boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(30, 36, 64, 0.18)',
+            }"
     >
       <span v-if="isUser">我</span>
+      <img v-else-if="assistantImg" :src="assistantImg" alt="" class="w-full h-full object-cover" />
+      <span v-else-if="assistantChar">{{ assistantChar }}</span>
       <AppIcon v-else name="scale" :size="17" :stroke-width="2" />
     </div>
 
@@ -170,6 +209,20 @@ const riskStyle = computed(() => {
           （输入 {{ message.usage.input_tokens }} / 输出 {{ message.usage.output_tokens }}
           · {{ message.usage.calls }} 次调用）
         </div>
+
+        <!-- 消息操作：回答完成后可复制全文 -->
+        <div v-if="message.content" class="msg-acts">
+          <button
+            type="button"
+            class="msg-act"
+            :class="{ on: copied }"
+            :title="copied ? '已复制' : '复制回答'"
+            @click="copyContent"
+          >
+            <AppIcon :name="copied ? 'check' : 'copy'" :size="12" />
+            <span>{{ copied ? '已复制' : '复制' }}</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -180,4 +233,27 @@ const riskStyle = computed(() => {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
 }
+.msg-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+.msg-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color .12s, background-color .12s;
+}
+.msg-act:hover { color: var(--text); background: var(--bg-tertiary); }
+.msg-act.on { color: #10b981; }
 </style>

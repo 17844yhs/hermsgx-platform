@@ -21,6 +21,12 @@ const routes = [
         component: () => import('../views/EmployeeLibrary.vue'),
       },
       {
+        // 员工详情：基础信息 + 系统提示词配置
+        path: 'employees/:employeeId',
+        name: 'EmployeeDetail',
+        component: () => import('../views/EmployeeDetail.vue'),
+      },
+      {
         path: 'agents',
         name: 'Employees',
         component: () => import('../views/Employees.vue'),

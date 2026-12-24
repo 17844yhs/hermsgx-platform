@@ -20,7 +20,9 @@ class PlatformEmployee(Model):
     emoji = fields.CharField(max_length=8, default="🤖", description="头像字符")
     # 技能名列表（来自 graphclaw_skills 的名称），装配进 system_prompt 与对话上下文
     skills = fields.JSONField(default=list, description="装配的技能名列表")
-    system_prompt = fields.TextField(default="", description="由名称+职责+技能生成的人设")
+    system_prompt = fields.TextField(default="", description="系统提示词（员工详情里手动维护）")
+    # 对话空态的快捷问题（员工详情里自行配置；留空则空态不展示）
+    quick_prompts = fields.JSONField(default=list, description="空态快捷问题列表")
     created_at = fields.DatetimeField(auto_now_add=True, description="创建时间")
 
     class Meta:
@@ -35,9 +37,12 @@ class PlatformEmployee(Model):
             "desc": self.desc,
             "emoji": self.emoji,
             "skills": self.skills or [],
+            "system_prompt": self.system_prompt or "",
+            "quick_prompts": self.quick_prompts or [],
             "builtin": False,
             # 数字员工不是定制化：前端的「数字员工 vs 定制化员工」分流靠这个字段
             "custom": False,
             # 自建员工一律跑在 Hermes 底座上（前端据此显示「Hermes 底座」徽标）
             "engine": "hermes",
+            "created_at": self.created_at.isoformat() if self.created_at else "",
         }

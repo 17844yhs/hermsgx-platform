@@ -384,3 +384,22 @@ code, kbd, pre, .markdown-body code, .markdown-body pre {
   margin-bottom: 0.5rem;
   color: var(--text-secondary);
 }
+/* 品牌徽章内嵌图标：替代原字母徽章，尺寸跟随容器 */
+img.brand-badge-img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.auth-card img.brand-badge-img {
+  width: 3rem;
+  height: 3rem;
+}
+.wb-brand-badge img.brand-badge-img,
+.aw-brand-badge img.brand-badge-img {
+  width: 100%;
+  height: 100%;
+}

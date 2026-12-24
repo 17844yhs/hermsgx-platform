@@ -27,7 +27,7 @@ const showChat = computed(() => route.path === '/')
 // 主页对话区 = 通用任务（自选模型/MCP）；代码编排的固定员工（法律助手等）
 // 走左侧「员工名册」点击跳转专属工作台，不在主页开聊天框
 const agents = [
-  { id: 'graphclaw', name: '编排 Agent', initial: '编', desc: '通用编排 · 定时任务 · 技能装配', to: '/graphclaw' },
+  { id: 'graphclaw', name: '编排 Agent', initial: '编', desc: '通用编排 · 自动化 · 技能装配', to: '/graphclaw' },
 ]
 const currentAgent = ref(agents[0])   // 供"下一个任务"使用的员工
 const agentMenuOpen = ref(false)
@@ -174,9 +174,9 @@ function send(text) {
 }
 
 // ── 侧栏导航 ──
-// 定时任务/技能连接器同指 /graphclaw，用 tab query 区分入口与高亮
+// 自动化/技能连接器同指 /graphclaw，用 tab query 区分入口与高亮
 const sideNav = [
-  { label: '定时任务', icon: 'clock', to: '/graphclaw?tab=tasks' },
+  { label: '自动化', icon: 'clock', to: '/graphclaw?tab=tasks' },
   { label: '技能连接器', icon: 'grid', to: '/graphclaw?tab=skills', note: 'BETA' },
 ]
 
@@ -195,7 +195,7 @@ function isNavActive(item) {
     <!-- ==================== 左侧边栏 ==================== -->
     <aside class="wb-sidebar">
       <router-link to="/" class="wb-brand">
-        <span class="wb-brand-badge">H</span>
+        <span class="wb-brand-badge"><img class="brand-badge-img" src="/favicon.svg" alt="Hermsgx 小狗" /></span>
         <span class="wb-brand-name">Hermsgx</span>
         <span class="wb-brand-ver">BETA</span>
       </router-link>

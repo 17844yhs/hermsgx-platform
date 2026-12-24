@@ -35,6 +35,21 @@ class MemoryCreate(BaseModel):
     tag: str = Field(default="背景", max_length=20, description="分类标签：背景/偏好/案件")
 
 
+class MemoryUpdate(BaseModel):
+    content: str | None = Field(default=None, min_length=1,
+                                max_length=settings.USER_MEMORY_MAX_CHARS,
+                                description="新的记忆内容；不传则只改标签")
+    tag: str | None = Field(default=None, max_length=20, description="分类标签")
+
+
+def _check_update(body: MemoryUpdate) -> None:
+    """至少改一项；内容不能只有空白。"""
+    if body.content is None and body.tag is None:
+        raise HTTPException(status_code=400, detail="至少提供 content 或 tag")
+    if body.content is not None and not body.content.strip():
+        raise HTTPException(status_code=400, detail="记忆内容不能为空")
+
+
 def _created_by(user: User) -> str:
     return user.nickname or user.username or ""
 
@@ -86,6 +101,20 @@ async def add_employee_memory(
     return {"key": key}
 
 
+@router.patch("/employee/{employee_id}/{key}", summary="编辑某个员工的一条记忆")
+async def update_employee_memory(
+    employee_id: str, key: str, body: MemoryUpdate, user: User = Depends(get_current_user)
+):
+    _check_update(body)
+    item = await memory_service.update_item(
+        memory_service.employee_ns(user.id, employee_id),
+        key, content=body.content, tag=body.tag,
+    )
+    if item is None:
+        raise HTTPException(status_code=404, detail="记忆不存在")
+    return item
+
+
 @router.delete("/employee/{employee_id}/{key}", summary="删除某个员工的一条记忆")
 async def delete_employee_memory(
     employee_id: str, key: str, user: User = Depends(get_current_user)
@@ -115,6 +144,19 @@ async def add_tenant_memory(body: MemoryCreate, user: User = Depends(get_current
             detail=f"租户记忆最多保留 {settings.USER_MEMORY_MAX_COUNT} 条，请先删除部分条目",
         )
     return {"key": key}
+
+
+@router.patch("/tenant/{key}", summary="编辑一条租户记忆")
+async def update_tenant_memory(
+    key: str, body: MemoryUpdate, user: User = Depends(get_current_user)
+):
+    _check_update(body)
+    item = await memory_service.update_item(
+        memory_service.tenant_ns(user.id), key, content=body.content, tag=body.tag
+    )
+    if item is None:
+        raise HTTPException(status_code=404, detail="记忆不存在")
+    return item
 
 
 @router.delete("/tenant/{key}", summary="删除一条租户记忆")

@@ -24,6 +24,17 @@ class EmployeeCreate(BaseModel):
     desc: str = Field(default="", max_length=200)
     emoji: str = Field(default="🤖", max_length=8)
     skills: List[str] = Field(default_factory=list)
+    system_prompt: str = Field(default="", max_length=8000)
+    # 复制员工时一并带上；普通新建留空即可
+    quick_prompts: List[str] = Field(default_factory=list)
+
+
+class EmployeeUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=60)
+    desc: Optional[str] = Field(default=None, max_length=200)
+    emoji: Optional[str] = Field(default=None, max_length=8)
+    system_prompt: Optional[str] = Field(default=None, max_length=8000)
+    quick_prompts: Optional[List[str]] = Field(default=None)
 
 
 @router.get("")
@@ -35,15 +46,51 @@ async def list_employees(user: User = Depends(get_current_user)):
 
 @router.post("")
 async def create_employee(payload: EmployeeCreate, user: User = Depends(get_current_user)):
-    """新建数字员工：名称 + 职责 + 选技能，后端据此生成人设。"""
+    """新建数字员工：名称 + 职责 + 头像；系统提示词在「员工详情」里单独配置。"""
     employee = await employee_service.create_employee(
         user,
         name=payload.name.strip(),
         desc=payload.desc.strip(),
         emoji=payload.emoji.strip() or "🤖",
         skills=[s for s in payload.skills if s],
+        system_prompt=payload.system_prompt,
+        quick_prompts=payload.quick_prompts,
     )
     return employee
+
+
+@router.get("/{employee_id}")
+async def get_employee(employee_id: str, user: User = Depends(get_current_user)):
+    """员工详情（含系统提示词与快捷问题）。"""
+    try:
+        return await employee_service.get_employee(user, employee_id)
+    except PermissionError:
+        raise AppException(ErrorCode.EMPLOYEE_BUILTIN_READONLY, detail="定制化员工不可编辑")
+    except LookupError:
+        raise AppException(ErrorCode.EMPLOYEE_NOT_FOUND)
+
+
+@router.patch("/{employee_id}")
+async def update_employee(
+    employee_id: str, payload: EmployeeUpdate, user: User = Depends(get_current_user)
+):
+    """更新数字员工基础信息、系统提示词与快捷问题。"""
+    try:
+        return await employee_service.update_employee(
+            user,
+            employee_id,
+            name=payload.name,
+            desc=payload.desc,
+            emoji=payload.emoji,
+            system_prompt=payload.system_prompt,
+            quick_prompts=payload.quick_prompts,
+        )
+    except PermissionError:
+        raise AppException(ErrorCode.EMPLOYEE_BUILTIN_READONLY, detail="定制化员工不可编辑")
+    except LookupError:
+        raise AppException(ErrorCode.EMPLOYEE_NOT_FOUND)
+    except ValueError as exc:
+        raise AppException(ErrorCode.SYS_VALIDATION, detail=str(exc))
 
 
 @router.delete("/{employee_id}")

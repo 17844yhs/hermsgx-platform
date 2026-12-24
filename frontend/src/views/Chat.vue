@@ -8,6 +8,7 @@ import ChatSidebar from '../components/chat/ChatSidebar.vue'
 import ChatMessage from '../components/chat/ChatMessage.vue'
 import ChatInput from '../components/chat/ChatInput.vue'
 import InterruptCard from '../components/chat/InterruptCard.vue'
+import { LEGAL_AVATAR } from '../constants/avatars'
 
 // 对话路由只认 employee_id：legal 走 LangGraph 图
 const LEGAL = 'legal'
@@ -79,7 +80,7 @@ watch(
 
         <!-- 消息列表 -->
         <div v-else class="max-w-4xl mx-auto">
-          <ChatMessage v-for="(msg, i) in chat.messages" :key="i" :message="msg" />
+          <ChatMessage v-for="(msg, i) in chat.messages" :key="i" :message="msg" :emoji="LEGAL_AVATAR" />
           <div ref="messagesEnd"></div>
         </div>
       </div>

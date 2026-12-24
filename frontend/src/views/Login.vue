@@ -60,7 +60,7 @@ async function handleLogin() {
 <template>
   <div class="auth-page">
     <div class="auth-card">
-      <div class="auth-badge">H</div>
+      <div class="auth-badge"><img class="brand-badge-img" src="/favicon.svg" alt="Hermsgx 小狗" /></div>
       <h2 class="auth-title mb-1.5">欢迎回来</h2>
       <p class="text-sm text-center mb-7" :style="{ color: 'var(--text-secondary)' }">登录 Hermsgx 数字员工平台</p>
 

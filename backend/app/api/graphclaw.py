@@ -1,7 +1,7 @@
-"""GraphClaw 能力目录 API：技能连接器 + 定时任务（阶段 1：前端 mock 接真库）。
+"""GraphClaw 能力目录 API：技能连接器 + 自动化任务（阶段 1：前端 mock 接真库）。
 
-阶段 1 只做持久化 CRUD，不真正调度 cron（调度复用 Hermes cron 留到阶段 3）。
-所有端点要求登录；非法 UUID 统一翻译成 404 而不是 500。
+阶段 1 只做持久化 CRUD（含自动化执行历史查询），不真正调度 cron
+（调度复用 Hermes cron 留到阶段 3）。所有端点要求登录；非法 UUID 统一翻译成 404 而不是 500。
 """
 import logging
 from typing import Literal
@@ -13,7 +13,7 @@ from tortoise.exceptions import ValidationError
 
 from shared.dependencies import get_current_user
 from shared.exceptions import ErrorCode, GraphClawError
-from shared.models.graphclaw import GraphClawSkill, GraphClawTask
+from shared.models.graphclaw import GraphClawSkill, GraphClawTask, GraphClawTaskRun
 
 logger = logging.getLogger("app.error")
 
@@ -104,11 +104,19 @@ async def delete_skill(skill_id: str, user=Depends(get_current_user)):
     return {"deleted": True, "id": str(skill.id)}
 
 
-# ── 定时任务 ──────────────────────────────────────────────
+# ── 自动化任务 ──────────────────────────────────────────────
 @router.get("/tasks")
 async def list_tasks(user=Depends(get_current_user)):
     tasks = await GraphClawTask.all()
     return {"tasks": [t.to_dict() for t in tasks], "total": len(tasks)}
+
+
+@router.get("/tasks/{task_id}/history")
+async def list_task_history(task_id: str, user=Depends(get_current_user)):
+    """某个自动化任务的执行历史（按执行时间倒序，最多 50 条）。"""
+    task = await _get_or_404(GraphClawTask, task_id)
+    runs = await GraphClawTaskRun.filter(task=task).order_by("-executed_at").limit(50)
+    return {"history": [r.to_dict() for r in runs], "total": len(runs)}
 
 
 @router.post("/tasks")

@@ -1,99 +1,105 @@
-# LegalMind — Claude Code 项目指南
+# Hermsgx 数字员工平台 — Claude Code 项目指南
 
 ## 项目简介
 
-LegalMind 是一个基于 LLM 与 RAG 技术的**智能法律咨询系统**。用户可以进行法律问答、案例检索、法律文书生成。系统融合 LangGraph 多 Agent 工作流、HITL 人机交互、ReAct 检索子图与混合检索技术。
+Hermsgx（LegalMind 系）是一个基于 **Hermes 底座 + 自研调度层** 的**数字员工平台**：用户可在工作台「新建员工」并用技能组合装配出自己的数字员工（跑在 Hermes `AIAgent` 上），每个员工有独立会话、系统提示词与快捷问题；平台同时内置一个**法律助手**作为代码开发的「定制化员工」（独立 LangGraph 图编排，提供法律问答、案例检索、文书生成、HITL 中断恢复与长期记忆）。
+
+> 架构基线与迁移清单见 [ARCHITECTURE.md](ARCHITECTURE.md)，施工路线图见 [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)，法律助手优化计划见 [法律助手优化迭代/UPGRADE_PLAN.md](法律助手优化迭代/UPGRADE_PLAN.md)。
 
 ## 技术栈
 
-- **后端**: Python >=3.14, FastAPI, LangChain, LangGraph, Tortoise ORM
-- **AI/LLM**: LangGraph Agent 工作流, OpenAI/DeepSeek/Anthropic LLM, BGE 中文 Embedding
-- **RAG**: Chroma 向量数据库, BM25 混合检索, RRF 融合, BGE-Reranker-v2-m3 重排序
-- **工具**: LangChain Tool Calling（search_cases）, Pydantic 参数校验
-- **评估**: RAGAS 4 指标 + 自定义 LLM Judge
-- **可观测**: LangSmith 全链路追踪 + 三层延迟打点（TTFT / queue_ms 背压排队 / elapsed_ms）
-- **数据库**: PostgreSQL 16, Redis 7
-- **前端**: Vue 3 (Composition API), Vite 8, Tailwind CSS 4, Pinia, Vue Router
-- **容器**: Docker Compose (PostgreSQL + Redis)
+- **后端**：Python >= 3.14, FastAPI, Tortoise ORM, PostgreSQL 16, Redis 7
+- **员工底座**：Hermes（`backend/vendor/hermes-agent`，git submodule 锁 **v0.23.5**，editable path 依赖）
+- **法律助手**：LangGraph / LangChain / LangSmith（**仅允许出现在 `employees/legal/` 内**）
+- **RAG（法律）**：Chroma 向量库, BM25（jieba 分词）, RRF 融合, BGE-Reranker-v2-m3 重排序
+- **前端**：Vue 3 (Composition API), Vite 8, Tailwind CSS 4, Pinia, Vue Router 5, Axios, marked, @lucide/vue
+- **容器**：Docker Compose（PostgreSQL + Redis，prod profile 含前后端）
 
 ## 目录结构
 
 ```
-legal_mind/
-├── docker-compose.yml        # PostgreSQL + Redis
+hermsgx-platform/
+├── docker-compose.yml            # PostgreSQL + Redis（prod profile 含前后端）
 ├── backend/
-│   ├── app/
-│   │   ├── api/              # FastAPI 路由（auth, chat, documents, cases, memory）
-│   │   ├── agents/           # LangGraph Agent 工作流
-│   │   │   ├── workflow.py       # StateGraph 主图编排（AgentState + 质量门控 + checkpoint）
-│   │   │   ├── intent_agent.py   # 意图识别（Structured Output）
-│   │   │   ├── retrieval_agent.py # ReAct 检索子图（4 节点 + HITL）
-│   │   │   ├── qa_agent.py       # 法律问答（案情简报抽取 + 历史摘要 + 检索数据区）
-│   │   │   ├── document_agent.py # 文书生成
-│   │   │   ├── supervisor.py     # 层级 Agent 团队（Supervisor 路由 + Send 并行专家 + Combiner）
-│   │   │   └── human_loop.py     # HITL 中断节点（意图确认 + 多轮追问）
-│   │   ├── cache/            # Redis 缓存（意图/检索缓存，熔断+降级）
-│   │   ├── rag/              # RAG 检索管线
-│   │   │   ├── embeddings.py     # BGE 中文 Embedding
-│   │   │   ├── vector_store.py   # Chroma 向量存储
-│   │   │   ├── retriever.py      # 混合检索 + RRF 融合 + filters
-│   │   │   └── reranker.py       # BGE-Reranker-v2-m3
-│   │   ├── tools/           # LangChain Tool Calling
-│   │   │   └── search_tool.py    # search_cases Tool
-│   │   ├── llm/              # LLM 客户端、提示词模板、checkpoint（AsyncPostgresSaver）、限流（Token Bucket）、用量追踪
-│   │   ├── models/           # Tortoise ORM 数据模型
-│   │   ├── services/         # 业务逻辑层
-│   │   ├── exceptions/       # 统一异常处理（RFC 9457 错误码 + 全局处理器 + traceId 中间件）
-│   │   ├── db/               # 数据库连接
-│   │   ├── utils/            # 工具函数（密码哈希、JWT）
-│   │   ├── config.py         # Pydantic Settings 配置
-│   │   └── main.py           # FastAPI 入口
-│   ├── scripts/              # 工具脚本
-│   │   ├── build_index.py       # 构建向量索引
-│   │   ├── evaluate.py          # RAGAS + 自定义评估
-│   │   ├── supplement_laws.py   # 法条增量补充
-│   │   ├── crawl_legal_data.py  # 数据爬取
-│   │   ├── clean_data.py        # 数据清洗
-│   │   └── import_eval_data.py   # 评估数据导入
-│   ├── data/                 # 数据集
-│   ├── tests/                # 分层测试（tests/unit / tests/integration / tests/api）
-│   └── pyproject.toml        # 依赖管理
+│   ├── app/                      # 表面层（目标 apps/api/）
+│   │   ├── main.py               # FastAPI 入口 + lifespan（DB/seed/向量库/checkpoint/store/缓存）
+│   │   ├── api/                  # auth / chat / employees / graphclaw / memory（平台记忆）
+│   │   └── services/             # chat（平台/Hermes 流）/ employees（员工名册）/ graphclaw / audit
+│   ├── core/                     # 调度层：registry.py（EmployeeRegistry）/ session.py / orchestrator.py（阶段4 预留）
+│   ├── employees/
+│   │   ├── nova.py               # Hermes 底座：ask / ask_stream / create_agent（无 LangGraph）
+│   │   └── legal/                # 法律助手（纯 LangGraph，自包含）
+│   │       ├── agents/           # workflow / intent_agent / retrieval_agent / qa_agent / document_agent / human_loop / supervisor
+│   │       ├── rag/              # embeddings / vector_store / retriever / reranker
+│   │       ├── llm/              # checkpoint（兼容 re-export）/ context_manager / prompts
+│   │       ├── models/           # case / chat / document / law / eval_dataset
+│   │       ├── api/              # chat / cases / documents / memory（法律「我的背景」）
+│   │       ├── services/         # case_service
+│   │       ├── tools/            # search_tool
+│   │       └── adapter.py        # astream_events → 统一事件流
+│   ├── shared/                   # 平台基建（框架无关；现状偏差见 ARCHITECTURE.md §2.2）
+│   │   ├── config.py, dependencies.py
+│   │   ├── db/database.py        # Tortoise + MODEL_MODULES + 迁移 CLI
+│   │   ├── cache/redis_cache.py
+│   │   ├── exceptions/           # RFC 9457 + 错误码 + TraceId 中间件
+│   │   ├── utils/                # captcha / security
+│   │   ├── llm/                  # checkpoint / model_client / usage_tracker / guardrails / rate_limit
+│   │   ├── memory/service.py     # 平台记忆（当前 LangGraph Store，目标 PG platform_memories）
+│   │   └── models/               # user / chat / graphclaw / employee / audit + migrations（0001~0011）
+│   ├── apps/                     # 仅 __init__.py 占位（阶段3）
+│   ├── vendor/hermes-agent/      # Hermes submodule（锁 v0.23.5）
+│   ├── scripts/                  # 索引构建 / 评估 / 数据管道 / 诊断脚本
+│   └── tests/                    # unit / integration / api
 ├── frontend/
-│   ├── src/
-│   │   ├── api/              # Axios API 客户端
-│   │   ├── components/       # 通用及业务组件
-│   │   │   └── chat/
-│   │   │       ├── ChatSidebar.vue
-│   │   │       ├── ChatMessage.vue
-│   │   │       ├── ChatInput.vue
-│   │   │       └── InterruptCard.vue  # HITL 交互卡片
-│   │   ├── views/            # 页面视图
-│   │   ├── stores/          # Pinia 状态管理
-│   │   └── router/          # Vue Router 路由
-│   └── package.json
-└── README.md
+│   └── src/
+│       ├── api/                  # client / chat / employees / graphclaw / memory / cases / documents
+│       ├── components/           # AppIcon / ConfirmDialog / EmployeeCreateModal / TaskComposer / ThemeToggle / UserBackgroundPanel
+│       │   └── chat/             # ChatInput / ChatMessage / ChatSidebar / InterruptCard
+│       ├── views/                # AgentWorkspace / EmployeeLibrary / EmployeeDetail / GraphClaw / MemoryManage / Employees
+│       │                         # Home / Chat / LegalMemory / CaseSearch / DocumentGenerate / Login / Register / Workbench(旧,未挂路由)
+│       ├── stores/               # auth.js / chat.js
+│       ├── constants/            # avatars.js / taskOptions.js
+│       ├── router/index.js
+│       └── style.css             # 明/暗主题 + legal-theme 变量
+└── 法律助手优化迭代/             # UPGRADE_PLAN.md 等内部文档
 ```
 
 ## 核心架构
 
-### Agent 工作流
+### 两条员工运行时（互不依赖）
+
+| 维度 | 数字员工（Hermes 底座） | 定制化员工（法律助手） |
+| --- | --- | --- |
+| 来源 | `platform_employees`（用户新建，技能装配） | 代码注册 `_BUILTIN_META["legal"]`（只进员工名册，入口 `/legal`） |
+| 运行时 | `employees/nova.py` → Hermes `AIAgent`（每次调用新建实例） | `employees/legal/` → LangGraph 图 |
+| 路由 | `app/api/chat.py`：`employee_id != "legal"` → `app/services/chat.py:stream_hermes_employee` | `employee_id == "legal"` → 惰性委托 `employees/legal/api/chat.py:stream_legal` |
+| 记忆 | `shared/memory/service.py`：员工记忆 `("employee_memories", user_id, employee_id)` + 租户记忆 `("tenant_memories", user_id)` | `("memories", user_id)`（`employees/legal/api/memory.py`） |
+| 提示词 | `system_prompt`（员工详情手动维护，空则走 `employees/nova.py` 默认人设）+ 记忆注入；`quick_prompts` 仅空态展示 | LangGraph prompts / workflow |
+| 会话状态 | `ChatSession`/`ChatMessageRecord`；Hermes 无状态单轮，`compose_hermes_prompt` 拼最近 8 条 | LangGraph checkpoint（thread_id）+ 同左落库 |
+
+### 关键接口
+
+- 聊天：`POST /api/v1/chat/send`（法律非流式）、`/chat/stream`（统一 SSE）、`/chat/resume`（HITL 恢复）、`/chat/continue`（崩溃续跑）、`GET /chat/sessions?employee_id=`、`GET /chat/sessions/{id}/messages`、`DELETE /chat/sessions/{id}`（写审计 `session.delete`）、`GET /chat/sessions/{id}/pending`
+- 员工：`GET/POST /api/v1/employees`、`GET/PATCH/DELETE /api/v1/employees/{id}`（含 `system_prompt`、`quick_prompts`；删除员工同事务级联删会话/消息并写审计 `employee.delete`）
+- 平台记忆：`GET /api/v1/memory/employees`、`/memory/employee/{id}`、`/memory/tenant`、`/memory/short-term`
+- 法律记忆（我的背景）：`GET/POST /api/v1/memory`、`DELETE /api/v1/memory/{key}`
+- GraphClaw：`/api/v1/graphclaw/skills`、`/api/v1/graphclaw/tasks`（自动化持久化 CRUD，不真正调度）、`/api/v1/graphclaw/tasks/{id}/history`（每个自动化的执行历史）
+- 认证：`GET /api/v1/auth/captcha`、`POST /api/v1/auth/register`、`POST /api/v1/auth/login`
+
+### 法律助手工作流（不变）
 
 ```
 START → intent_recognition → check_intent(HITL#1) → info_gathering(自循环追问≤3轮, HITL#2)
   → router
   ├── qa/search: domain_supervisor → specialist×N(Send 并行) → combiner
-  │     → retrieval_subgraph → qa_generation → quality_gate(不通过→施工单反馈重试) → final_output
+  │     → retrieval_subgraph(ReAct) → qa_generation → quality_gate(不通过→带反馈重试) → final_output
   └── document: document_generation → final_output
 → END
 ```
 
-### ReAct 检索子图
+### 前端路由
 
-```
-START → agent → (有 tool_calls → tools → evaluate → retry|done) | (无 → finish) → END
-```
-
-- evaluate 节点：≥3 条→done，<3 且 retry<3→自动重试，retry 耗尽→HITL interrupt
+`/` → `AgentWorkspace`（子路由 `/graphclaw`、`/employees`、`/employees/:employeeId`、`/agents`、`/memory`）；`/legal`、`/legal/chat`、`/legal/memory`；`/login`、`/register`、`/documents`、`/cases`；旧 `/chat/:sessionId?` 重定向到工作台。
 
 ## 启动方式
 
@@ -103,21 +109,31 @@ docker compose up -d
 
 # 后端（在 backend/ 目录下）
 cd backend
-uv run uvicorn app.main:app --port 8000 --reload
+uv run uvicorn app.main:app --port 8000
 
 # 前端（在 frontend/ 目录下）
 cd frontend
 pnpm dev
 ```
 
+## 数据库迁移
+
+```bash
+cd backend
+uv run python -m tortoise -c shared.db.database.TORTOISE_ORM migrate
+```
+
+- 迁移位于 `backend/shared/models/migrations/`（当前 0001~0011）；模型注册在 `shared/db/database.py` 的 `MODEL_MODULES`。
+- 增量变更必须走迁移；`generate_schemas(safe=True)` 仅用于新环境首次建表。
+
 ## 文档管理规则（必须遵守）
 
-详见 `.claude/project_rules.md`（工作区根目录）。核心：项目有两份核心文档，用途严格区分：
+详见 `.claude/project_rules.md`（与 `.trae/rules/project_rules.md` 同步）。核心：项目有两份核心文档，用途严格区分：
 
 - **`UPGRADE_PLAN.md`**（改造计划）：待做功能规划 + 概念讲解 + 参考资料；完成的功能项标记 ✅ 并保留原文
 - **`优化项目.md`**（执行日志）：已完成功能/Bug 修复（附文件引用与根因）+【待做】条目，极简风格
 
-完成一个功能或修复 Bug 时，两份文档都要按 `project_rules.md` 中的同步规则表更新；同时检查 README.md、CHANGELOG.md 等文档是否需要同步。
+完成一个功能或修复 Bug 时，两份文档都要按 `project_rules.md` 中的同步规则表更新；同时检查 ARCHITECTURE.md、PLATFORM_ROADMAP.md、README.md、CHANGELOG.md、backend/README.md、frontend/README.md 是否需要同步。
 
 ## 代码规范
 
@@ -126,8 +142,9 @@ pnpm dev
 - Python 使用 `uv` 管理依赖，配置文件为 `pyproject.toml`
 - 前端使用 Vue 3 `<script setup>` 组合式 API
 - 提交规范遵循 Conventional Commits（见 CONTRIBUTING.md）
+- 架构边界：`shared/` 不得 import `app/`/`employees/`/`core/`；`employees/nova.py`、`app/services/chat.py`、`shared/memory/`、`shared/llm/` 不得新增 LangGraph/LangChain import；`app/api/chat.py` 对 legal 只允许函数内惰性导入（当前遗留偏差与迁移清单见 ARCHITECTURE.md §2.2 / §7）
 
-### LangGraph/LangChain 代码规范
+### LangGraph/LangChain 代码规范（法律助手内）
 
 - async 函数中禁止同步阻塞调用，CPU 密集型操作用 `asyncio.to_thread` 包装
 - 循环节点必须有退出条件（如 `MAX_ROUNDS` 常量），防止无限循环
@@ -139,13 +156,13 @@ pnpm dev
 
 ```bash
 # 运行后端测试
-cd backend && uv run pytest
+cd backend && uv run pytest tests -v
 
-# 运行单个测试文件
-cd backend && uv run pytest tests/api/test_chat_stream.py -v
+# 只跑单元测试（零外部依赖）
+cd backend && uv run pytest tests/unit -q
 
-# 前端 lint
-cd frontend && pnpm lint
+# 前端构建检查
+cd frontend && pnpm build
 
 # 构建向量索引
 cd backend && uv run python scripts/build_index.py

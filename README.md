@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="frontend/src/assets/hero.png" alt="LegalMind" width="400"/>
+  <img src="frontend/src/assets/hero.png" alt="Hermsgx" width="400"/>
 </p>
 
-<h1 align="center">LegalMind · 智能法律咨询系统</h1>
+<h1 align="center">Hermsgx · 数字员工平台</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.14+-blue?logo=python" alt="Python 3.14+"/>
@@ -14,41 +14,66 @@
 </p>
 
 <p align="center">
-  基于 LLM + RAG 的智能法律咨询平台 —— LangGraph 多 Agent 协同工作流、HITL 人机协同、ReAct 检索子图、混合检索与 Self-Reflection 质量门控，提供专业、精准、可控的法律智能服务。
+  Hermes 底座 + 自研调度层的数字员工平台：用户可新建并装配自己的数字员工（工作台多员工对话、系统提示词、快捷问题、三层记忆中心、GraphClaw 自动化/技能目录），内置一个独立 LangGraph 编排的法律助手作为定制化员工。
 </p>
 
 ---
 
 ## ✨ 功能特性
 
-### 核心功能
+### 平台能力
 
-- **💬 智能法律问答** — 基于 LangGraph Agent 工作流，精准识别用户意图，结合 RAG 检索结果生成有据可依的法律解答
-- **🔍 案例检索** — 语义向量 + BM25 关键词混合检索 + BGE-Reranker 重排序，快速定位相关法律案例
-- **📝 法律文书生成** — 自动生成民事起诉状、答辩状、律师函等专业法律文书
-- **🔄 流式对话** — SSE 实时流式输出 + 分阶段进度时间线（意图识别 → 检索 → 生成 → 质量自检），过程透明可见
-- **📚 多轮对话** — LangGraph Checkpointer（PostgresSaver）持久化对话状态，支持 HITL 中断恢复、崩溃/断线恢复与上下文延续
-- **🧠 长期记忆** — 用户主权跨会话背景记忆（PostgresStore + 前端自维护面板），注入问答上下文实现个性化
-- **🔐 用户认证** — JWT 身份认证，保护用户数据安全
+- **🧑‍💼 数字员工（Hermes 底座）** — 工作台「新建员工」以技能组合装配员工（名称/职责/头像/技能），对话 `POST /api/v1/chat/stream` 按 `employee_id` 分流，数字员工跑在 Hermes `AIAgent` 上；每轮无状态调用由服务端拼接最近历史
+- **🗂️ 工作台** — 左栏 = 员工列表（置顶/详情/删除）+ 当前员工会话（今天/昨天/近 7 天/更早分组、关键词搜索、删除），主区真实对话；员工库页支持搜索/卡片浏览；空态支持自定义快捷问题
+- **📝 员工详情** — 基础信息（名称/职责/头像）与**系统提示词**手动维护（空则使用 Nova 默认人设；新建员工不再自动拼接人设），支持配置空态快捷问题（≤6 条 × 60 字，去重）
+- **🧠 记忆中心** — 三层记忆：员工记忆（按员工分组，手动维护）、租户记忆（账号级、跨员工共享）、短期记忆（会话近期消息，只读）；对话时员工记忆 + 租户记忆注入 system prompt
+- **🕸️ GraphClaw** — 技能连接器（Skill/MCP/Tool/Plugin）与**自动化**（工具栏筛选 + 卡片网格 + 新建表单 + 每条自动化的执行历史：状态/摘要/耗时/执行时间）持久化 CRUD；首次启动幂等写入 8 条技能 + 3 条示例自动化 + 示例历史（当前不真正调度 cron）
+- **🧾 操作审计** — 删除员工 / 删除会话等不可逆操作同事务写入 `audit_logs`（动作、对象快照、详情、操作人、时间）
+- **🎨 深浅色主题** — 太阳/月亮切换，挂载前初始化 `data-theme` 防暗色首帧闪白
+- **🔐 认证与安全** — JWT 身份认证；登录/注册图形验证码（一次性消费、错码即焚、IP 频控 + 失败锁定）；RFC 9457 统一错误体系 + TraceId 中间件
 
-### 技术亮点
+### 法律助手（定制化员工，`/legal`）
 
-- **🤝 Human-in-the-Loop 人机协同** — 三个 HITL 检查点：意图确认（置信度 < 0.8 触发澄清）、多轮信息收集（LLM 判断信息不足时自循环追问，最多 3 轮）、检索质量评估（结果不足时引导用户补充），基于 LangGraph `interrupt` API 实现
-- **🪞 Self-Reflection 质量门控** — 生成-评估-修正循环：回答生成后由评审 LLM 按清单自评（忠实性一票否决 / 针对性 / 可操作性），不通过则带反馈重新生成；草稿不入对话历史，重试额度封顶防循环，评审失败降级放行
-- **💰 Token 用量全链路追踪** — `BaseCallbackHandler` 采集每次 LLM 调用用量 → ContextVar 请求级归集 → SSE `usage` 事件 → PostgreSQL JSONB 落库 → 前端展示"消耗 N tokens（输入/输出/调用次数）"
-- **🧹 Context 管理** — 视图裁剪（字符预算 + 轮次边界对齐）+ 增量摘要压缩（结构化事实提取：金额/期限/法条/时效）+ 记忆压缩三件套（寒暄轮擦除 / 案情简报结构化抽取 / 检索结果写历史前要点化），checkpoint 全量保留历史，防长对话 Context 爆炸
-- **⟳ 崩溃/断线恢复** — durable execution 全链路：`pending` 探测端点（`state.next` + interrupts 区分 HITL/故障中断）+ `/chat/continue` 续跑端点 + 前端「继续生成」恢复入口，恢复粒度=节点边界，消息幂等按 id 去重
-- **🛡️ LLM 容灾链** — 主/备 DeepSeek 双实例 `with_fallbacks`，6 类网络/限流异常显式配全，流式场景自动切换
-- **🛠️ Tool Calling + 参数校验** — `search_cases` Tool 使用 Pydantic Schema 校验（年份范围、案由枚举），LLM 自动提取结构化参数，4 层错误处理架构
-- **🧩 ReAct 检索子图** — 自行封装的 4 节点子图（agent → tools → evaluate → finish），支持自动重试与 HITL 介入
-- **📊 混合检索管线** — BM25（jieba 中文分词）+ 向量检索 + RRF（Reciprocal Rank Fusion）融合 + BGE-Reranker-v2-m3 精排
-- **📐 Structured Output** — `with_structured_output(method="function_calling")` 约束 LLM 输出格式（意图识别 / 元数据抽取 / 质量评审）
-- **🚨 统一错误体系** — RFC 9457 Problem Details 规范（type/title/status/detail/code/traceId），TraceId 纯 ASGI 中间件贯穿请求与日志，SSE 错误走结构化事件不破坏流
-- **📡 LangSmith 全链路追踪** — 覆盖意图识别 → 检索 → 重排 → 生成全链路，LCEL 管道使消息组装/模板渲染步骤可观测
-- **⏱️ 延迟观测三层打点** — TTFT（首个正文 token，端到端体验）+ queue_ms（LLM 背压两道闸排队拆分，分锅定位）+ elapsed_ms（请求总耗时）+ traceId 贯穿——"TTFT 发现问题 → queue_ms 排除排队嫌疑 → LangSmith Span 树下钻"分层排查
-- **📋 RAGAS 评估体系** — 149 条标注数据集 + RAGAS 4 指标评估（faithfulness / answer_relevancy / context_precision / context_recall）+ 自定义 LLM Judge
+- **💬 智能法律问答** — LangGraph 多 Agent 工作流：意图识别 → HITL 确认 → 信息收集 → 领域专家并行 (Send) → ReAct 检索子图 → 回答生成 → 质量门控重试
+- **🔍 案例检索 / 📝 法律文书生成** — 语义向量 + BM25 混合检索 + RRF + BGE-Reranker 重排；文书生成支持模板与流式输出
+- **🤝 Human-in-the-Loop** — 意图确认、多轮追问、检索质量不足三个检查点（LangGraph `interrupt`），支持 `/chat/resume` 恢复与 `/chat/continue` 崩溃续跑
+- **🧠 我的背景** — 法律员工独立长期记忆（`("memories", user_id)`），用户手动维护，注入问答上下文
+- **💰 Token 用量追踪** — Callback 采集 + ContextVar 请求级归集 + SSE `usage` 事件 + `chat_messages.usage` 落库
+- **🛡️ 容灾与可观测** — 主/备 DeepSeek fallback 链、Redis 意图/检索缓存（熔断降级）、Embedding L1 LRU 缓存、背压并发 + 令牌桶限流、LangSmith 全链路追踪、TTFT/queue_ms/elapsed_ms 延迟打点
+- **📊 评估体系** — RAGAS 4 指标 + 自定义 LLM Judge；149 条标注数据集
 
-## 🏗️ 工作流架构
+## 🏗️ 架构总览
+
+```mermaid
+flowchart TB
+    subgraph 表面层["表面层 app/（目标 apps/api/）"]
+        API["FastAPI 路由 · SSE · 认证 · 员工分流"]
+    end
+    subgraph 调度层["调度层 core/"]
+        REG["EmployeeRegistry / SessionManager"]
+    end
+    subgraph 员工层["员工层 employees/"]
+        NOVA["nova.py<br/>Hermes 底座（数字员工）"]
+        LEGAL["legal/<br/>LangGraph 法律助手"]
+    end
+    subgraph 底座["底座 vendor/hermes-agent"]
+        HERMES["Hermes AIAgent"]
+    end
+    subgraph 侧轨["侧轨 shared/（框架无关平台基建）"]
+        SH["config / db / cache / exceptions / utils<br/>llm / memory / models"]
+    end
+    API --> REG
+    REG --> NOVA --> HERMES
+    REG --> LEGAL
+    API --> SH
+    NOVA --> SH
+    LEGAL --> SH
+```
+
+- 两条员工运行时互不依赖；`app/api/chat.py` 按 `employee_id` 分流（`legal` 惰性委托法律图，其余走 Hermes）。
+- 详细边界、接口契约、数据归属与待迁移项见 [ARCHITECTURE.md](ARCHITECTURE.md)（当前仍有 LangGraph 设施位于 `shared/llm/`，迁移清单见该文第 7 节）。
+
+### 法律助手工作流
 
 ```mermaid
 flowchart TD
@@ -71,11 +96,11 @@ flowchart TD
 | ---------------------- | ----------------------- | ----------------- |
 | Python 3.14+           | Vue 3 (Composition API) | PostgreSQL 16     |
 | FastAPI                | Vite 8                  | Redis 7           |
-| LangChain / LangGraph  | Tailwind CSS 4          | Docker Compose    |
-| Tortoise ORM           | Pinia 状态管理          | Chroma 向量数据库 |
-| JWT (python-jose)      | Vue Router 5            | LangSmith 追踪    |
-| BGE-Reranker-v2-m3     | Axios / marked          | —                |
-| LangGraph Checkpointer | —                      | —                |
+| Tortoise ORM           | Tailwind CSS 4          | Docker Compose    |
+| Hermes AIAgent（submodule） | Pinia 状态管理     | Chroma 向量数据库 |
+| LangChain / LangGraph（仅法律助手） | Vue Router 5 | LangSmith 追踪 |
+| JWT (python-jose)      | Axios / marked / @lucide/vue | —           |
+| BGE-Reranker-v2-m3     | —                       | —                 |
 
 ## 🚀 快速开始
 
@@ -85,10 +110,10 @@ flowchart TD
 - Node.js >= 18 + pnpm
 - Docker & Docker Compose（用于启动数据库）
 
-### 1. 克隆项目
+### 1. 克隆项目（含 Hermes submodule）
 
 ```bash
-git clone https://github.com/your-username/legal-mind.git
+git clone --recurse-submodules https://github.com/your-username/legal-mind.git
 cd legal-mind
 ```
 
@@ -98,7 +123,7 @@ cd legal-mind
 docker compose up -d
 ```
 
-此命令会启动 PostgreSQL 16 和 Redis 7，并创建 `legal_db` 数据库。
+此命令启动 PostgreSQL 16 和 Redis 7，并创建 `legal_db` 数据库。
 
 ### 3. 启动后端
 
@@ -111,8 +136,11 @@ cp .env.example .env
 # 安装依赖
 uv sync
 
+# 执行数据库迁移
+uv run python -m tortoise -c shared.db.database.TORTOISE_ORM migrate
+
 # 启动开发服务器
-uv run uvicorn app.main:app --port 8000 --reload
+uv run uvicorn app.main:app --port 8000
 ```
 
 API 文档：启动后访问 [http://localhost:8000/docs](http://localhost:8000/docs)
@@ -133,8 +161,6 @@ pnpm dev
 
 ### 生产部署（Docker 全栈，可选）
 
-前后端均已容器化，通过 Compose profiles 区分环境——`up -d` 默认只起数据库（开发模式），加 `--profile prod` 拉起全栈：
-
 ```bash
 # 1. 准备后端环境变量
 cp backend/.env.example backend/.env   # 填写 LLM_API_KEY 等
@@ -143,31 +169,19 @@ cp backend/.env.example backend/.env   # 填写 LLM_API_KEY 等
 docker compose --profile prod up -d --build
 
 # 3. 首次部署需构建向量索引（在宿主机或进容器执行一次）
-uv run python scripts/build_index.py
+cd backend && uv run python scripts/build_index.py
 ```
 
 - 访问入口：`http://localhost`（nginx 托管前端 + `/api` 反向代理后端，SSE 已关闭缓冲）
-- `backend/Dockerfile`：uv 多阶段构建，仅携带虚拟环境与源码
-- `frontend/Dockerfile`：Node 构建 → nginx 托管 SPA，`try_files` 适配 Vue Router history 模式
-- 数据卷：`backend/data`（Chroma + BM25 索引）、`backend/models`（Embedding 模型）挂载自宿主机，重建容器不丢数据
+- 数据卷：`backend/data`（Chroma + BM25 索引）、`backend/models`（Embedding 模型）挂载自宿主机
 
-### 5. 构建向量索引（可选）
+### 5. 构建向量索引 / 运行评估（可选）
 
 ```bash
 cd backend
-uv run python scripts/build_index.py
-```
-
-### 6. 运行评估（可选）
-
-```bash
-cd backend
-
-# RAGAS 评估
-uv run python scripts/evaluate.py --ragas
-
-# 自定义 LLM Judge 评估
-uv run python scripts/evaluate.py --judge
+uv run python scripts/build_index.py        # 构建向量索引
+uv run python scripts/evaluate.py --ragas   # RAGAS 评估
+uv run python scripts/evaluate.py --judge   # 自定义 LLM Judge 评估
 ```
 
 ---
@@ -175,160 +189,99 @@ uv run python scripts/evaluate.py --judge
 ## 📁 项目结构
 
 ```
-legal_mind/
-├── docker-compose.yml           # PostgreSQL + Redis（prod profile 含前后端容器）
+hermsgx-platform/
+├── docker-compose.yml              # PostgreSQL + Redis（prod profile 含前后端容器）
 ├── backend/
-│   ├── Dockerfile               # uv 多阶段构建
-│   ├── app/
-│   │   ├── api/                 # 路由处理器（auth, chat, documents, cases）
-│   │   ├── agents/              # LangGraph Agent 工作流
-│   │   │   ├── workflow.py      # StateGraph 主图编排（含 Self-Reflection 质量门控）
-│   │   │   ├── intent_agent.py  # 意图识别（Structured Output）
-│   │   │   ├── retrieval_agent.py # ReAct 检索子图
-│   │   │   ├── qa_agent.py      # 法律问答（LCEL 管道 + 摘要压缩 + 质量评审）
-│   │   │   ├── document_agent.py # 文书生成
-│   │   │   └── human_loop.py    # HITL 信息收集节点
-│   │   ├── rag/                 # RAG 检索管线
-│   │   │   ├── embeddings.py    # BGE 中文 Embedding
-│   │   │   ├── vector_store.py  # Chroma 向量存储
-│   │   │   ├── retriever.py     # 混合检索 + RRF 融合 + filters 过滤
-│   │   │   └── reranker.py      # BGE-Reranker-v2-m3 重排序
-│   │   ├── tools/               # LangChain Tool Calling
-│   │   │   └── search_tool.py   # search_cases Tool（参数校验 + 4 层错误处理）
-│   │   ├── llm/                 # LLM 集成
-│   │   │   ├── model_client.py  # LLM 客户端工厂（fallback 容灾链）
-│   │   │   ├── prompts.py       # 提示词模板（QA/摘要/元数据/质量评审）
-│   │   │   ├── context_manager.py # 历史视图裁剪（防 Context 爆炸）
-│   │   │   ├── usage_tracker.py # Token 用量追踪（CallbackHandler + 请求级归集）
-│   │   │   └── checkpoint.py    # PostgresSaver 对话状态持久化
-│   │   ├── exceptions/          # 统一异常体系（RFC 9457 + TraceId 中间件）
-│   │   ├── models/              # Tortoise ORM 数据模型
-│   │   ├── services/            # 业务逻辑
-│   │   ├── db/                  # 数据库连接
-│   │   ├── utils/               # 工具函数
-│   │   ├── config.py            # Pydantic Settings 配置
-│   │   └── main.py              # 应用入口（lifespan 优雅启停）
-│   ├── Dockerfile               # uv 多阶段构建（Python 3.14-slim）
-│   ├── scripts/                 # 工具脚本
-│   │   ├── build_index.py       # 构建向量索引
-│   │   ├── evaluate.py          # RAGAS + 自定义评估
-│   │   ├── supplement_laws.py   # 法条增量补充
-│   │   ├── crawl_legal_data.py  # 数据爬取
-│   │   ├── clean_data.py        # 数据清洗
-│   │   └── import_eval_data.py  # 评估数据导入
-│   ├── data/                    # 数据集
-│   │   └── legal_eval_dataset_v3.json  # 149 条评估集（100 条同源 + 35 条场景问答 + 14 条案例事实型）
-│   ├── test/                    # 测试脚本
+│   ├── app/                        # 表面层：入口 + 平台级路由/服务
+│   │   ├── main.py                 # FastAPI 入口（lifespan 启停）
+│   │   ├── api/                    # auth / chat / employees / graphclaw / memory
+│   │   └── services/               # chat / employees / graphclaw / audit
+│   ├── core/                       # 调度层：registry / session / orchestrator(预留)
+│   ├── employees/
+│   │   ├── nova.py                 # Hermes 底座（ask / ask_stream）
+│   │   └── legal/                  # 法律助手（LangGraph 图、RAG、模型、API、工具、adapter）
+│   ├── shared/                     # 平台基建：config/db/cache/exceptions/utils/llm/memory/models
+│   │   └── models/migrations/      # 迁移 0001~0011
+│   ├── vendor/hermes-agent/        # Hermes submodule（锁 v0.23.5）
+│   ├── scripts/                    # 索引构建 / 评估 / 数据管道 / 诊断
+│   ├── tests/                      # unit / integration / api
+│   ├── Dockerfile
 │   └── pyproject.toml
 ├── frontend/
-│   ├── Dockerfile               # Node 构建 → nginx 托管（多阶段）
-│   ├── nginx.conf               # SPA 路由 + /api 反代（SSE 关闭缓冲）
 │   ├── src/
-│   │   ├── api/                 # API 客户端
-│   │   ├── components/          # UI 组件
-│   │   │   └── chat/
-│   │   │       ├── ChatSidebar.vue    # 聊天侧边栏
-│   │   │       ├── ChatMessage.vue    # 消息气泡（Markdown + 阶段时间线）
-│   │   │       ├── ChatInput.vue      # 消息输入框
-│   │   │       └── InterruptCard.vue  # HITL 交互卡片
-│   │   ├── views/               # 页面视图
-│   │   ├── stores/              # 状态管理
-│   │   └── router/              # 路由配置
+│   │   ├── api/                    # API 客户端（client/chat/employees/graphclaw/memory/cases/documents）
+│   │   ├── components/             # 通用组件 + components/chat/*（ChatInput/ChatMessage/ChatSidebar/InterruptCard）
+│   │   ├── views/                  # AgentWorkspace / EmployeeLibrary / EmployeeDetail / GraphClaw / MemoryManage / Employees
+│   │   │                           # Home / Chat / LegalMemory / CaseSearch / DocumentGenerate / Login / Register
+│   │   ├── stores/                 # Pinia（auth / chat）
+│   │   ├── constants/              # avatars / taskOptions
+│   │   └── router/                 # Vue Router 路由
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   └── package.json
-├── .gitignore
+├── ARCHITECTURE.md                 # 架构基线（模块边界/契约/数据/迁移清单）
+├── PLATFORM_ROADMAP.md             # 改造路线图
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 └── README.md
 ```
 
-## 📡 API 概览
+## 📡 API 概览（前缀 `/api/v1`）
 
-| 路径                                 | 方法   | 说明                     |
-| ------------------------------------ | ------ | ------------------------ |
-| `/health`                          | GET    | 健康检查                 |
-| `/api/v1/auth/register`               | POST   | 用户注册                 |
-| `/api/v1/auth/login`                  | POST   | 用户登录（返回 JWT）     |
-| `/api/v1/chat/send`                   | POST   | 发送聊天消息（非流式）   |
-| `/api/v1/chat/stream`                 | POST   | 发送聊天消息（SSE 流式） |
-| `/api/v1/chat/resume`                 | POST   | 恢复 HITL 中断的会话     |
-| `/api/v1/chat/sessions`               | GET    | 获取会话列表             |
-| `/api/v1/chat/sessions/{id}/messages` | GET    | 获取会话消息             |
-| `/api/v1/chat/sessions/{id}`          | DELETE | 删除会话                 |
-| `/api/v1/documents/generate`          | POST   | 生成法律文书             |
-| `/api/v1/cases/search`                | GET    | 搜索案例                 |
-| `/api/v1/cases/list`                  | GET    | 获取案例列表             |
+| 路径 | 方法 | 说明 |
+| --- | --- | --- |
+| `/health` | GET | 健康检查 |
+| `/auth/captcha` | GET | 获取图形验证码 |
+| `/auth/register` / `/auth/login` | POST | 注册 / 登录（返回 JWT） |
+| `/employees` | GET / POST | 全量员工（定制化 + 数字员工） / 新建数字员工 |
+| `/employees/{id}` | GET / PATCH / DELETE | 员工详情（含系统提示词/快捷问题） / 更新 / 删除（含级联清理与审计） |
+| `/chat/send` | POST | 发送消息（非流式，法律图） |
+| `/chat/stream` | POST | 发送消息（SSE 流式，按 `employee_id` 分流） |
+| `/chat/resume` | POST | 恢复 HITL 中断的会话（法律图） |
+| `/chat/continue` | POST | 崩溃/断线续跑（法律图） |
+| `/chat/sessions` | GET | 会话列表（可按 `employee_id` 过滤） |
+| `/chat/sessions/{id}/pending` | GET | 探测是否有待恢复的图执行 |
+| `/chat/sessions/{id}/messages` | GET | 获取会话消息 |
+| `/chat/sessions/{id}` | DELETE | 删除会话（写审计） |
+| `/memory/employees` | GET | 员工记忆批量分组（`ids=a,b`） |
+| `/memory/employee/{id}` | GET / POST | 单员工记忆读取 / 添加 |
+| `/memory/employee/{id}/{key}` | DELETE | 删除某员工的一条记忆 |
+| `/memory/tenant` | GET / POST | 租户记忆 |
+| `/memory/tenant/{key}` | DELETE | 删除一条租户记忆 |
+| `/memory/short-term` | GET | 短期记忆（只读近期消息） |
+| `/memory` / `/memory/{key}` | GET / POST / DELETE | 法律员工「我的背景」（旧单层记忆） |
+| `/documents/generate` / `/documents/generate/stream` / `/documents/templates` | POST / GET | 法律文书生成 / 模板 |
+| `/cases/search` / `/cases/{id}` | GET | 案例检索 / 详情 |
+| `/graphclaw/skills` / `/graphclaw/skills/{id}` | GET / POST / PATCH / DELETE | 技能连接器 CRUD |
+| `/graphclaw/tasks` / `/graphclaw/tasks/{id}` | GET / POST / PATCH / DELETE | 自动化 CRUD（持久化，不真正调度） |
+| `/graphclaw/tasks/{id}/history` | GET | 某条自动化的执行历史（按执行时间倒序） |
 
 ## 🧪 测试
 
-分层测试策略：**纯逻辑白盒单测 + Fake LLM 图逻辑测试**（不花 token、秒级回归），LLM 边界用 stub 替换、只测确定的部分。
-
-三维度定位（级别=测多大 / 方法=什么视角 / 手段=怎么控不确定性）：
-
-| 文件 | 级别 | 方法 | 手段 |
-|---|---|---|---|
-| `tests/unit/*` | 单元（纯函数） | 白盒（内部边界） | 零 mock |
-| `tests/integration/test_workflow_graph.py` | 集成（真实图引擎+路由+状态合并） | 白盒（断言内部状态） | LLM/检索/checkpoint 全换 Fake |
-| `tests/api/*` | 集成（真实路由+中间件+ORM） | 黑盒为主（HTTP 契约），落库验证为灰盒 | 独立测试库 + workflow 换 Fake |
-| `test/`（手跑脚本） | 端到端（真实 LLM 全链路） | 黑盒（只看输入输出） | 无，真依赖 |
-
 ```bash
 cd backend
-uv run pytest tests -v        # 46 个用例：单元 + 图逻辑 + API（需 PG，未启动时自动 skip API 层）
+uv run pytest tests -v        # 全量（API 层需 PostgreSQL，不可达时自动 skip）
+uv run pytest tests/unit -q   # 单元测试（零外部依赖）
 ```
 
-- **单元测试**（[tests/unit/](backend/tests/unit/)）：视图裁剪轮次边界、Token 用量聚合双来源、错误码注册表完整性、RFC 9457 响应构造
-- **图逻辑测试**（[tests/integration/](backend/tests/integration/)）：MemorySaver 替代 PG checkpoint，Fake 组件替换 LLM——覆盖质量门控三路径（通过/带反馈重试/额度用尽放行）、草稿不入对话历史、意图路由（qa/search/document）、HITL interrupt/resume
-- 端到端验证脚本（真实 LLM 全链路：流式对话、HITL 恢复、Token 落库）位于 `backend/test/`
+后端测试分层：
 
-## 📊 评估指标
+- `tests/unit/` — 纯逻辑白盒单测（限流、背压、缓存、验证码、上下文裁剪、用量聚合、QA 消息组装、registry 等）
+- `tests/integration/test_workflow_graph.py` — 法律图逻辑（MemorySaver + Fake LLM/检索/checkpoint）
+- `tests/api/` — HTTP 契约/认证/SSE/GraphClaw（独立测试库，PG 不可达自动 skip）
 
-| 指标                   | 数值   |
-| ---------------------- | ------ |
-| RAGAS Context Recall   | 0.90   |
-| RAGAS Answer Relevancy | 0.95   |
-| 自定义评估 答案相关性  | 0.94   |
-| 自定义评估 忠实度      | 0.82   |
-| 评估数据集规模         | 100 条 |
-
-## 🚦 性能压测（k6 实测）
-
-> 压测脚本：[loadtest/chat_stream.js](loadtest/chat_stream.js)，双模式（`infra` 基础设施基线 / `chat` 真实业务链路）。完整流程与报告：[loadtest/README.md](loadtest/README.md)。环境：Windows 本机单实例 uvicorn（2 worker）+ Docker PostgreSQL/Redis，LLM 为 DeepSeek 上游 API。
-
-### 基础设施基线（GET /health，无 LLM）
+## 📊 评估指标（法律检索/问答，历史实测）
 
 | 指标 | 数值 |
 | --- | --- |
-| 吞吐（含 100ms think time） | **458 req/s** |
-| 延迟 p95 / avg | **2.24ms / 1.01ms** |
-| 并发 | 100 VU 持续 3 分钟 |
-| 错误率 | 0%（82,485 次请求） |
+| RAGAS Context Recall | 0.90 |
+| RAGAS Answer Relevancy | 0.95 |
+| 自定义评估 答案相关性 | 0.94 |
+| 自定义评估 忠实度 | 0.82 |
+| 检索 Hit@5 / MRR@5（20 条场景问答子集） | 90% / 0.875 |
 
-### SSE 流式问答链路（POST /api/chat/stream，真实 RAG + LLM）
-
-| 指标 | 数值 |
-| --- | --- |
-| 完整流（检索+生成+元数据+质量门控） | 206 条，0 失败 |
-| 首 SSE 事件延迟（TTFB）p90 / avg | **57.6ms / 28.3ms** |
-| 整条流总时长 avg / p90 / p95 / max | **8.41s / 13.8s / 16.8s / 24.9s** |
-| 流式吞吐 @15 并发 | ≈ 0.88 条/s（53 条/min） |
-| token 消耗 | 362,084（≈1,758 tokens/条，含生成+元数据+质量自检全部 LLM 调用） |
-
-**瓶颈分析**：基础设施层（FastAPI + 中间件栈）p95 仅 2ms、458 QPS，远非瓶颈；流式链路 8-25s 的耗时**几乎全部在 DeepSeek 上游生成**（检索占 1-2s）。结论：单实例应用栈余量充足，扩容重心在 LLM 侧（语义缓存 / 限流排队）——这正是路线图中缓存与限流两项的实证依据。
-
-## 🗺️ 路线图
-
-- [ ] 多级缓存体系（Embedding 缓存 + 语义缓存）
-- [ ] 限流与熔断（Token Bucket + 熔断三态）
-- [ ] 异步任务队列（Redis Stream + Worker）
-- [ ] OpenTelemetry 全链路追踪
-- [x] CI/CD（GitHub Actions：push 跑全量 pytest + tag 出 Docker 镜像推 GHCR）
-- [x] 前后端容器化部署（多阶段构建 + Nginx 反代，Compose profiles 区分环境）
-- [ ] 支持多模态输入（图片/PDF 证据上传）
+压测脚本与报告见 [loadtest/README.md](loadtest/README.md)。
 
 ## 📄 许可证
 
 本项目基于 [MIT License](LICENSE) 开源。
-
----
-
-<p align="center">Made with ❤️ for legal tech innovation</p>

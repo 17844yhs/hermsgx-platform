@@ -21,10 +21,16 @@ export async function deleteSkill(id) {
   return data
 }
 
-// ── 定时任务 ──
+// ── 自动化 ──
 export async function listTasks() {
   const { data } = await client.get('/graphclaw/tasks')
   return data.tasks
+}
+
+/** 某个自动化的执行历史（按执行时间倒序）GET /api/v1/graphclaw/tasks/{id}/history */
+export async function listTaskHistory(taskId) {
+  const { data } = await client.get(`/graphclaw/tasks/${taskId}/history`)
+  return data.history
 }
 
 export async function createTask(payload) {

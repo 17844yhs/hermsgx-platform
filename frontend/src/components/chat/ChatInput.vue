@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { useChatStore } from '../../stores/chat'
 import AppIcon from '../AppIcon.vue'
 
@@ -9,11 +9,21 @@ const props = defineProps({
 
 const chat = useChatStore()
 const input = ref('')
+const inputEl = ref(null)
+
+/** 随内容自动增高，超过 160px 内部滚动（对齐 ChatGPT / Claude 输入框） */
+function autoGrow() {
+  const el = inputEl.value
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${Math.min(el.scrollHeight, 160)}px`
+}
 
 function send() {
   const text = input.value.trim()
   if (!text || chat.isStreaming) return
   input.value = ''
+  nextTick(autoGrow)
   chat.sendMessage(text)
 }
 
@@ -27,21 +37,22 @@ function onKeydown(e) {
 
 <style scoped>
 /* 输入区：单层灰底圆角块（同参考产品），不再用「一条分隔线 + 裸输入框」 */
-.ci-wrap { padding: 10px 16px 16px; background: var(--bg); }
+.ci-wrap { padding: 10px 16px 18px; background: var(--bg); }
 
 .ci-box {
   max-width: 56rem;
   margin: 0 auto;
-  padding: 11px 12px 9px 14px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  padding: 12px 12px 9px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
   background: var(--bg-secondary);
+  box-shadow: var(--shadow-sm);
   transition: border-color .15s, box-shadow .15s, background-color .15s;
 }
 .ci-box:focus-within {
   background: var(--bg);
-  border-color: var(--accent-ring);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md);
 }
 
 .ci-input {
@@ -87,7 +98,7 @@ function onKeydown(e) {
 
 /* 发送 = 主色圆形图标按钮；不可发送时退成灰底灰字，不闪色 */
 .ci-send {
-  width: 28px; height: 28px;
+  width: 30px; height: 30px;
   flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   border: none; border-radius: 50%;
@@ -96,6 +107,7 @@ function onKeydown(e) {
   cursor: pointer;
   transition: opacity .12s, background-color .12s;
 }
+.ci-send:hover:not(:disabled) { background: var(--primary-dark); }
 .ci-send:disabled {
   background: var(--bg-tertiary);
   color: var(--text-muted);
@@ -119,13 +131,15 @@ function onKeydown(e) {
   <div class="ci-wrap">
     <div class="ci-box">
       <textarea
+        ref="inputEl"
         v-model="input"
         @keydown="onKeydown"
+        @input="autoGrow"
         :placeholder="chat.isStreaming ? '正在回复...' : props.placeholder"
         :disabled="chat.isStreaming"
         rows="1"
         class="ci-input"
-        :style="{ color: 'var(--text)', maxHeight: '120px' }"
+        :style="{ color: 'var(--text)', maxHeight: '160px', overflowY: 'auto' }"
       ></textarea>
       <div class="ci-foot">
         <span class="ci-hint"><kbd class="ci-key">Enter</kbd> 发送，<kbd class="ci-key">Shift</kbd> + <kbd class="ci-key">Enter</kbd> 换行</span>

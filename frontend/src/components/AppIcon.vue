@@ -12,14 +12,18 @@ import {
   CircleQuestionMark,
   Clock,
   ContactRound,
+  Copy,
   FileText,
+  History,
   Info,
   LayoutGrid,
   Lock,
   LogOut,
+  Menu,
   MessageSquare,
   MessagesSquare,
   Moon,
+  Pencil,
   Plug,
   Plus,
   RotateCw,
@@ -57,7 +61,8 @@ const MAP = {
 
   // 现有入口
   users: UsersRound,            // 员工名册
-  clock: Clock,                 // 定时任务
+  clock: Clock,                 // 自动化
+  history: History,             // 执行历史
   plug: Plug,                   // 技能连接器
   search: Search,
   logout: LogOut,
@@ -71,6 +76,9 @@ const MAP = {
   'rotate': RotateCw,           // 继续生成 / 重试
   star: Star,                   // 置顶
   x: X,                         // 关闭 / 删除
+  copy: Copy,                   // 复制内容
+  menu: Menu,                   // 移动端侧栏开关
+  edit: Pencil,                 // 编辑
   check: Check,
   info: Info,
   sun: Sun,
