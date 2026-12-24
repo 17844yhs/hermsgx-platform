@@ -101,11 +101,6 @@ class Settings(BaseSettings):
     INTENT_CACHE_TTL: int = 86400      # 意图缓存 24h（同问题的意图分类基本确定）
     RETRIEVAL_CACHE_TTL: int = 600     # 检索缓存 10min（知识库静态，短窗内同查询复用重排结果）
 
-    # LangSmith 配置
-    LANGSMITH_TRACING: bool = True
-    LANGSMITH_ENDPOINT: str = "https://api.smith.langchain.com"
-    LANGSMITH_API_KEY: str = ""
-    LANGSMITH_PROJECT: str = "legal"
     class Config:
         env_file = ".env"
         case_sensitive = True # 区分大小写

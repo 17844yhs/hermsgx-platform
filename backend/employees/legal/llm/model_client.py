@@ -1,4 +1,4 @@
-"""LLM 客户端 — 双层 Fallback 容灾链
+"""LLM 客户端 — 双层 Fallback 容灾链（法律助手专属）
 
 链路：主 LLM (DeepSeek) → 备 LLM (DeepSeek 独立实例)
 
@@ -32,7 +32,8 @@ from openai import APIConnectionError, APIStatusError, APITimeoutError, RateLimi
 
 from shared.config import settings
 from shared.llm.rate_limit import acquire_rate_token
-from shared.llm.usage_tracker import TokenUsageHandler, trace_id_var
+from shared.llm.usage_tracker import trace_id_var
+from employees.legal.llm.usage_tracker import TokenUsageHandler
 
 logger = logging.getLogger("app.usage")
 

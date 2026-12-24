@@ -105,7 +105,8 @@ async def client(pg_available, monkeypatch):
         await conn.close()
 
     # 2. lifespan 换库：只 patch 配置 dict 的连接项（init_db 读它），
-    #    向量库/检查点不需要（HTTP 契约测试不涉及 RAG 与 checkpoint）
+    #    法律专属基础设施（向量库/checkpoint/store/检索预热）整块跳过
+    #    （HTTP 契约测试不涉及 RAG 与 checkpoint）
     import shared.db.database as db_mod
     monkeypatch.setitem(db_mod.TORTOISE_ORM["connections"], "default",
                         f"postgres://{u.username}:{u.password}@{u.hostname}:{u.port or 5432}/{test_db}")
@@ -114,14 +115,8 @@ async def client(pg_available, monkeypatch):
 
     async def _noop():
         return None
-    monkeypatch.setattr(main_mod, "init_vector_store", _noop)
-    monkeypatch.setattr(main_mod, "init_checkpointer", _noop)
-    # 长期记忆 Store（14.3）依赖 checkpointer 连接池，同步跳过——
-    # lifespan 里 init_store() 在池未初始化时会抛 RuntimeError
-    monkeypatch.setattr(main_mod, "init_store", _noop)
-    # 预热会加载 cross-encoder 并做真实推理（秒级~30s），函数级夹具逐测试触发
-    # lifespan，不跳过会让每个 API 测试都白付一次模型加载
-    monkeypatch.setattr(main_mod, "_prewarm_retrieval", _noop)
+    monkeypatch.setattr(main_mod, "init_legal_infra", _noop)
+    monkeypatch.setattr(main_mod, "close_legal_infra", _noop)
 
     # 3. 手动驱动 lifespan（ASGITransport 不自动执行 lifespan），启动 Tortoise
     async with main_mod.app.router.lifespan_context(main_mod.app):

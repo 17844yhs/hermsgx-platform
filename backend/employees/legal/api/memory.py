@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from shared.dependencies import get_current_user
 from shared.models.user import User
-from shared.llm.checkpoint import get_store
+from employees.legal.llm.checkpoint import get_store
 from shared.config import settings
 
 logger = logging.getLogger("employees.legal.api.memory")

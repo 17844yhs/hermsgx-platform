@@ -9,7 +9,7 @@ from typing import Dict, List
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from shared.llm.model_client import get_llm
+from employees.legal.llm.model_client import get_llm
 from employees.legal.llm.prompts import (
     DOCUMENT_TEMPLATES,
     DOCUMENT_SYSTEM_PROMPT,

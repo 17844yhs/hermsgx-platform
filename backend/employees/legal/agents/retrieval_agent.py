@@ -16,7 +16,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, To
 from employees.legal.rag.retriever import HybridRetriever
 from employees.legal.rag.reranker import Reranker
 from shared.config import settings
-from shared.llm.model_client import get_llm
+from employees.legal.llm.model_client import get_llm
 from employees.legal.llm.prompts import RETRIEVAL_AGENT_SYSTEM_PROMPT
 from employees.legal.tools.search_tool import search_cases
 from shared.cache.redis_cache import cache_get, cache_set, make_key

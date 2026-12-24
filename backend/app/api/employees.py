@@ -65,9 +65,9 @@ async def get_employee(employee_id: str, user: User = Depends(get_current_user))
     try:
         return await employee_service.get_employee(user, employee_id)
     except PermissionError:
-        raise AppException(ErrorCode.EMPLOYEE_BUILTIN_READONLY, detail="定制化员工不可编辑")
+        raise AppException(ErrorCode.EMPLOYEE_BUILTIN_READONLY, detail="定制化员工不可编辑") from None
     except LookupError:
-        raise AppException(ErrorCode.EMPLOYEE_NOT_FOUND)
+        raise AppException(ErrorCode.EMPLOYEE_NOT_FOUND) from None
 
 
 @router.patch("/{employee_id}")
@@ -86,11 +86,11 @@ async def update_employee(
             quick_prompts=payload.quick_prompts,
         )
     except PermissionError:
-        raise AppException(ErrorCode.EMPLOYEE_BUILTIN_READONLY, detail="定制化员工不可编辑")
+        raise AppException(ErrorCode.EMPLOYEE_BUILTIN_READONLY, detail="定制化员工不可编辑") from None
     except LookupError:
-        raise AppException(ErrorCode.EMPLOYEE_NOT_FOUND)
+        raise AppException(ErrorCode.EMPLOYEE_NOT_FOUND) from None
     except ValueError as exc:
-        raise AppException(ErrorCode.SYS_VALIDATION, detail=str(exc))
+        raise AppException(ErrorCode.SYS_VALIDATION, detail=str(exc)) from exc
 
 
 @router.delete("/{employee_id}")
@@ -99,7 +99,7 @@ async def delete_employee(employee_id: str, user: User = Depends(get_current_use
     try:
         await employee_service.delete_employee(user, employee_id)
     except PermissionError:
-        raise AppException(ErrorCode.EMPLOYEE_BUILTIN_READONLY)
+        raise AppException(ErrorCode.EMPLOYEE_BUILTIN_READONLY) from None
     except LookupError:
-        raise AppException(ErrorCode.EMPLOYEE_NOT_FOUND)
+        raise AppException(ErrorCode.EMPLOYEE_NOT_FOUND) from None
     return {"message": "Employee deleted"}

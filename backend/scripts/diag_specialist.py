@@ -6,7 +6,7 @@ import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 
-from shared.llm.model_client import get_llm
+from employees.legal.llm.model_client import get_llm
 from employees.legal.llm.prompts import SPECIALIST_QUERY_REWRITE_PROMPT, DOMAIN_SEARCH_HINTS
 from employees.legal.agents.retrieval_agent import get_retrieval_agent
 from employees.legal.agents.supervisor import DOMAIN_TO_CASE_TYPES

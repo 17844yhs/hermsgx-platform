@@ -5,7 +5,7 @@ from langgraph.types import interrupt
 from langchain_core.messages import HumanMessage, AIMessage
 from pydantic import BaseModel, Field
 
-from shared.llm.model_client import get_llm
+from employees.legal.llm.model_client import get_llm
 from employees.legal.llm.prompts import INFO_GATHERING_PROMPT
 from employees.legal.llm.context_manager import split_history, format_history_text
 

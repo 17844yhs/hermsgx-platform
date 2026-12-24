@@ -71,11 +71,9 @@ select = ["E4", "E7", "E9", "F", "B"]
 extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.ruff.lint.per-file-ignores]
-# E402：两处导入顺序是有意设计——
-#   main.py: Windows 事件循环策略补丁必须先于框架导入执行；
-#   usage_tracker.py: 环境变量注入必须先于 LangChain 导入
+# E402：导入顺序是有意设计——
+#   main.py: Windows 事件循环策略补丁必须先于框架导入执行
 "app/main.py" = ["E402"]
-"shared/llm/usage_tracker.py" = ["E402"]
 
 [dependency-groups]
 dev = [

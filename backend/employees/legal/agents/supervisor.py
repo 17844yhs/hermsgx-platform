@@ -19,7 +19,7 @@ from typing import List
 from pydantic import BaseModel, Field
 from typing import TYPE_CHECKING
 
-from shared.llm.model_client import get_llm
+from employees.legal.llm.model_client import get_llm
 from employees.legal.llm.prompts import (
     DOMAIN_SUPERVISOR_PROMPT,
     SPECIALIST_QUERY_REWRITE_PROMPT,

@@ -58,7 +58,7 @@ async def main():
     from ragas.llms import LangchainLLMWrapper
     from ragas.run_config import RunConfig
 
-    from shared.llm.model_client import get_llm
+    from employees.legal.llm.model_client import get_llm
     from employees.legal.rag.embeddings import get_embeddings
     from ragas.embeddings import LangchainEmbeddingsWrapper
 

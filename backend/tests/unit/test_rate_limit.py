@@ -9,8 +9,8 @@ import time
 import pytest
 
 from shared.config import settings
-from shared.llm import model_client as mc
 from shared.llm import rate_limit as rl
+from employees.legal.llm import model_client as mc
 
 
 @pytest.fixture(autouse=True)

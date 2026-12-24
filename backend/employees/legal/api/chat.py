@@ -14,7 +14,7 @@ from app.services.chat import (
     record_messages as _record_messages,
     record_user_message as _record_user_message,
 )
-from shared.exceptions import AppException, ErrorCode, sse_error_event
+from shared.exceptions import AppException, sse_error_event
 from shared.llm.usage_tracker import usage_var
 from shared.models.chat import ChatSession
 

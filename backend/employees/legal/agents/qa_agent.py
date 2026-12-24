@@ -9,7 +9,7 @@ from langchain_core.runnables import RunnableLambda
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage
 
 from shared.config import settings
-from shared.llm.model_client import get_llm
+from employees.legal.llm.model_client import get_llm
 from employees.legal.llm.prompts import QA_SYSTEM_PROMPT, META_EXTRACT_PROMPT, HISTORY_SUMMARIZE_PROMPT, REFLECTION_PROMPT, CASE_BRIEF_PROMPT
 
 logger = logging.getLogger("app.agent")

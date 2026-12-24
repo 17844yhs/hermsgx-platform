@@ -80,7 +80,7 @@ async def retrieve_contexts(query: str, top_k: int = 5) -> List[Dict]:
 
 async def generate_answer(question: str, contexts: List[Dict]) -> str:
     """根据检索到的上下文生成答案"""
-    from shared.llm.model_client import get_llm
+    from employees.legal.llm.model_client import get_llm
     llm = get_llm()
 
     context_text = "\n\n".join(
@@ -96,7 +96,7 @@ async def judge_scores(
     question: str, ground_truth: str, contexts: List[Dict], generated_answer: str
 ) -> Dict[str, Any]:
     """LLM Judge 四维度打分"""
-    from shared.llm.model_client import get_llm
+    from employees.legal.llm.model_client import get_llm
     llm = get_llm()
 
     context_text = "\n\n".join(
@@ -254,7 +254,7 @@ async def _collect_ragas_data(run_name: str, limit: int = 0):
     """RAGAS 阶段一（异步）：检索 + 生成答案，收集评估数据"""
     from tortoise import Tortoise
     from employees.legal.models.eval_dataset import EvalSample
-    from shared.llm.model_client import get_llm
+    from employees.legal.llm.model_client import get_llm
 
     # 连接数据库
     db_url = "postgres://legal_user:legal_pass@localhost:5432/legal_db"
@@ -332,7 +332,7 @@ def run_ragas_evaluation(run_name: str, limit: int = 0):
       让 ragas 独占事件循环。旧版把 ragas 丢进 executor 线程，其内部
       nest_asyncio 与外层事件循环互锁，进程会永久挂起（CPU 烧完后闲置）。
     """
-    from shared.llm.model_client import get_llm
+    from employees.legal.llm.model_client import get_llm
 
     data = asyncio.run(_collect_ragas_data(run_name, limit))
 
@@ -378,7 +378,7 @@ def run_ragas_evaluation(run_name: str, limit: int = 0):
     #    → ragas 每样本抛 ValueError → NaN；② DeepSeek 不支持 n>1 参数
     #    → faithfulness/context_precision 请求 n=3 时 400 BadRequestError → NaN
     # 解决：直接构造 _RagasCompatibleDeepSeek 实例（解包 fallback + n>1 兼容）
-    from shared.llm.model_client import _ThrottledDeepSeek
+    from employees.legal.llm.model_client import _ThrottledDeepSeek
     from shared.config import settings
     from langchain_core.outputs import ChatResult
     from ragas.llms import LangchainLLMWrapper

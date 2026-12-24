@@ -11,11 +11,11 @@ from langchain_core.outputs import ChatGeneration, LLMResult
 
 from shared.llm.usage_tracker import (
     RequestUsage,
-    TokenUsageHandler,
     _estimate_cost,
     trace_id_var,
     usage_var,
 )
+from employees.legal.llm.usage_tracker import TokenUsageHandler
 
 
 def _result(usage_metadata: dict | None = None, model_name: str | None = None,

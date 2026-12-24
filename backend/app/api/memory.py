@@ -97,7 +97,7 @@ async def add_employee_memory(
         raise HTTPException(
             status_code=400,
             detail=f"每位员工最多保留 {settings.USER_MEMORY_MAX_COUNT} 条记忆，请先删除部分条目",
-        )
+        ) from None
     return {"key": key}
 
 
@@ -142,7 +142,7 @@ async def add_tenant_memory(body: MemoryCreate, user: User = Depends(get_current
         raise HTTPException(
             status_code=400,
             detail=f"租户记忆最多保留 {settings.USER_MEMORY_MAX_COUNT} 条，请先删除部分条目",
-        )
+        ) from None
     return {"key": key}
 
 

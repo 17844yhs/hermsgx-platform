@@ -4,7 +4,7 @@ import logging
 from pydantic import BaseModel, Field
 from typing import Literal
 
-from shared.llm.model_client import get_llm
+from employees.legal.llm.model_client import get_llm
 from employees.legal.llm.prompts import INTENT_RECOGNIZE_PROMPT
 from shared.cache.redis_cache import cache_get, cache_set, make_key
 from shared.config import settings

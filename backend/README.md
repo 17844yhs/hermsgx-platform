@@ -40,16 +40,16 @@ HITL 中断通过 `POST /api/v1/chat/resume` 恢复；故障/断线通过 `POST 
 
 | 模块 | 文件 | 说明 |
 | --- | --- | --- |
-| 应用入口 | `app/main.py` | lifespan：`init_db` → GraphClaw seed → `init_vector_store` → `init_checkpointer` / `init_store` → 缓存探测 → 检索预热；8 组路由挂载 `/api/v1` |
+| 应用入口 | `app/main.py` | lifespan：`init_db` → GraphClaw seed → 缓存探测 → `init_legal_infra`（legal 钩子：向量库/checkpoint/store/LangSmith/检索预热）；8 组路由挂载 `/api/v1` |
 | 认证 | `app/api/auth.py`、`shared/utils/{captcha,security}.py` | 图形验证码 + 注册/登录（JWT） |
 | 聊天路由 | `app/api/chat.py` | 分流、SSE、HITL 恢复/续跑、会话 CRUD（重命名/置顶 `PATCH /sessions/{id}`、删除写审计） |
 | 员工管理 | `app/api/employees.py`、`app/services/employees.py` | 数字员工 CRUD、系统提示词、快捷问题（≤6 条 × 60 字，创建/复制可携带）、`resolve_employee`、删除级联清理+审计 |
 | 对话服务 | `app/services/chat.py` | 会话归属、消息落库、Hermes 流式回答与记忆注入 |
-| 记忆中心 | `app/api/memory.py`、`shared/memory/service.py` | 员工记忆/租户记忆（当前 LangGraph Store，目标 PG `platform_memories`；支持增/改/删）/短期记忆 |
+| 记忆中心 | `app/api/memory.py`、`shared/memory/service.py` | 员工记忆/租户记忆（PG 表 `platform_memories`；支持增/改/删）/短期记忆 |
 | 审计 | `app/services/audit.py`、`shared/models/audit.py` | `employee.delete` / `session.delete` 同事务落 `audit_logs` |
 | GraphClaw | `app/api/graphclaw.py`、`app/services/graphclaw.py`、`shared/models/graphclaw.py` | 技能连接器 + **自动化**持久化 CRUD + 执行历史（`GET /tasks/{id}/history`）；首启幂等 seed（8 技能 + 3 自动化 + 示例历史） |
-| 法律助手 | `employees/legal/` | agents（workflow/intent/retrieval/qa/document/human_loop/supervisor）、rag、llm、models、api、services、tools、adapter |
-| 平台基建 | `shared/config.py`、`shared/db/`、`shared/cache/`、`shared/exceptions/`、`shared/llm/` | 配置、Tortoise、Redis 缓存、RFC 9457 异常、限流/护栏/用量/模型客户端/checkpoint |
+| 法律助手 | `employees/legal/` | agents（workflow/intent/retrieval/qa/document/human_loop/supervisor）、rag、llm（checkpoint/model_client/usage_tracker 回调）、config、lifecycle、models、api、services、tools、adapter |
+| 平台基建 | `shared/config.py`、`shared/db/`、`shared/cache/`、`shared/exceptions/`、`shared/llm/` | 配置、Tortoise、Redis 缓存、RFC 9457 异常、限流/护栏/通用计量（框架无关，无 langchain/langgraph） |
 | Hermes 底座 | `employees/nova.py` | `create_agent` / `ask` / `ask_stream`；`skip_memory=True`、`enabled_toolsets=[]`（最小对话） |
 
 ### 数据模型与迁移
@@ -60,10 +60,11 @@ HITL 中断通过 `POST /api/v1/chat/resume` 恢复；故障/断线通过 `POST 
 - `shared/models/chat.py` — `ChatSession`（`employee_id` 归属员工、`title`/`pinned` 重命名与置顶）/ `ChatMessageRecord`
 - `shared/models/employee.py` — `PlatformEmployee`（`system_prompt`、`quick_prompts`）
 - `shared/models/audit.py` — `AuditLog`
+- `shared/models/memory.py` — `PlatformMemory`（平台员工记忆/租户记忆）
 - `shared/models/graphclaw.py` — `GraphClawSkill` / `GraphClawTask` / `GraphClawTaskRun`（执行历史）
 - `employees/legal/models/` — `case` / `document` / `law` / `eval_dataset`
 
-迁移目录 `shared/models/migrations/`（0001 基线 ~ 0012 会话标题与置顶）：
+迁移目录 `shared/models/migrations/`（0001 基线 ~ 0013 平台记忆）：
 
 ```bash
 cd backend
@@ -90,7 +91,7 @@ uv run python -m tortoise -c shared.db.database.TORTOISE_ORM history
 | `HISTORY_CHAR_BUDGET` / `SUMMARY_TRIGGER_CHARS` / `SUMMARY_MAX_CHARS` | Context 裁剪与摘要压缩 | 6000 / 2000 / 400 |
 | `REFLECTION_ENABLED` / `REFLECTION_MAX_ROUNDS` / `REFLECTION_SCORE_THRESHOLD` | 质量门控 | True / 1 / 0.6 |
 | `USER_MEMORY_MAX_COUNT` / `USER_MEMORY_MAX_CHARS` | 记忆条数上限 / 单条字符上限 | 20 / 500 |
-| `LANGSMITH_TRACING` / `LANGSMITH_ENDPOINT` / `LANGSMITH_API_KEY` / `LANGSMITH_PROJECT` | LangSmith 追踪（当前在 `app/main.py` 注入环境变量，目标下沉 legal） | True / 官方端点 / — / `legal` |
+| `LANGSMITH_TRACING` / `LANGSMITH_ENDPOINT` / `LANGSMITH_API_KEY` / `LANGSMITH_PROJECT` | LangSmith 追踪（法律专属，`employees/legal/config.py` 读取，`init_legal_infra` 注入环境变量） | True / 官方端点 / — / `legal` |
 
 完整配置项见 [shared/config.py](shared/config.py)。
 
